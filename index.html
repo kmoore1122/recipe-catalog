@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Instagram Recipe Catalog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:        #1c1a17;
+    --ink-2:      #3a342d;
+    --ink-3:      #6b6258;
+    --ink-4:      #9a8f82;
+    --paper:      #f7f3ec;
+    --paper-deep: #efe9df;
+    --card:       #ffffff;
+    --line:       #e8e0d3;
+    --line-soft:  #f0eadd;
+    --amber:      #d68a2c;
+    --amber-deep: #b97216;
+    --amber-tint: #fbf1de;
+    --green:      #2f7a4f;
+    --green-tint: #e3eddf;
+    --slate:      #6f6557;
+    --slate-tint: #ece6d8;
+    --rose:       #b34c4c;
+    --rose-tint:  #f5e2dd;
+    --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --sans:  -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --shadow-sm: 0 1px 2px rgba(60, 40, 20, 0.04), 0 1px 1px rgba(60, 40, 20, 0.03);
+    --shadow-md: 0 2px 4px rgba(60, 40, 20, 0.04), 0 8px 24px -8px rgba(60, 40, 20, 0.10);
+    --shadow-lg: 0 4px 8px rgba(60, 40, 20, 0.06), 0 24px 60px -12px rgba(60, 40, 20, 0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.5;
+  }
+  button { font-family: inherit; }
+  ::selection { background: var(--amber-tint); color: var(--ink); }
+
+  /* ─── Nav ─────────────────────────────────────────────── */
+  .nav {
+    background: #14110e;
+    color: #f5efe4;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    height: 64px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #0a0907;
+    position: relative;
+  }
+  .nav::after {
+    content: "";
+    position: absolute; left: 0; right: 0; bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(214, 138, 44, 0.35) 50%, transparent);
+  }
+  .nav-brand {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    color: #f5efe4;
+  }
+  .nav-brand span {
+    color: var(--amber);
+    font-style: italic;
+    font-weight: 500;
+  }
+  .nav-tabs { display: flex; gap: 2px; }
+  .nav-tab {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #9a8f7e;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+    white-space: nowrap;
+  }
+  .nav-tab:hover { color: #f5efe4; }
+  .nav-tab.active {
+    color: #14110e;
+    background: #f5efe4;
+  }
+  #planner-badge { opacity: 0.7; font-size: 12px; margin-left: 2px; }
+  .nav-tab.active #planner-badge { opacity: 1; }
+  .nav-count {
+    margin-left: auto;
+    font-size: 12px;
+    color: #8a8071;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  /* ─── Panels & page header ────────────────────────────── */
+  .panel { display: none; padding: 40px 28px 80px; max-width: 1180px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  .page-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px; flex-wrap: wrap;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .page-head-text { max-width: 560px; }
+  .page-title {
+    font-family: var(--serif);
+    font-size: 38px;
+    line-height: 1.05;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .page-title em { font-style: italic; color: var(--amber-deep); font-weight: 500; }
+  .page-sub {
+    font-size: 14px;
+    color: var(--ink-3);
+    line-height: 1.55;
+    max-width: 56ch;
+  }
+  .page-head-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  /* ─── Filters ─────────────────────────────────────────── */
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 24px;
+    align-items: flex-end;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 5px; }
+  .filter-group label {
+    font-size: 10px; font-weight: 700;
+    color: var(--ink-4);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  select, .search-box input {
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--paper);
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  }
+  select:hover { background: #fff; }
+  select:focus, .search-box input:focus {
+    border-color: var(--amber);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(214, 138, 44, 0.15);
+  }
+  .search-box { flex: 1; min-width: 200px; }
+  .search-box { position: relative; }
+  .search-box input {
+    width: 100%;
+    padding-left: 34px;
+    cursor: text;
+  }
+  .search-box::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    width: 14px; height: 14px;
+    border: 1.5px solid var(--ink-4);
+    border-radius: 50%;
+    transform: translateY(-30%);
+    pointer-events: none;
+  }
+  .search-box::after {
+    content: "";
+    position: absolute;
+    left: 23px;
+    top: 50%;
+    width: 6px; height: 1.5px;
+    background: var(--ink-4);
+    transform: translateY(7px) rotate(45deg);
+    transform-origin: left center;
+    pointer-events: none;
+  }
+  .results-count {
+    font-size: 12px;
+    color: var(--ink-4);
+    white-space: nowrap;
+    align-self: flex-end;
+    padding-bottom: 10px;
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ─── Badges ──────────────────────────────────────────── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.4;
+    font-family: var(--sans);
+  }
+  .badge::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.7;
+  }
+  .badge-complete { background: var(--green-tint); color: var(--green); }
+  .badge-review   { background: var(--amber-tint); color: var(--amber-deep); }
+  .badge-link     { background: var(--slate-tint); color: var(--slate); }
+
+  /* ─── Recipe cards ────────────────────────────────────── */
+  .recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .recipe-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 14px 16px 12px;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .recipe-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--line);
+  }
+  .recipe-card.selected {
+    border-color: var(--amber);
+    background: linear-gradient(180deg, #fffaf0 0%, #fff 60%);
+    box-shadow: 0 0 0 1px var(--amber) inset, var(--shadow-sm);
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .card-title {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+    flex: 1;
+    text-wrap: balance;
+  }
+  .card-meta {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.4;
+  }
+  .card-meta .dot { color: var(--ink-4); opacity: 0.55; }
+  .card-meta .cat {
+    color: var(--amber-deep);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .card-meta .cui {
+    color: var(--green);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .card-meta .handle { color: var(--ink-4); font-style: italic; }
+  .card-meta .nometa { color: var(--ink-4); font-style: italic; }
+  .card-footer {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line-soft);
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 6px;
+  }
+  .card-actions { display: flex; gap: 6px; align-items: center; }
+  .add-btn {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    cursor: pointer;
+    color: var(--ink-2);
+    transition: all 0.15s;
+    letter-spacing: 0.01em;
+  }
+  .add-btn:hover { background: var(--amber-tint); border-color: var(--amber); color: var(--amber-deep); }
+  .add-btn.added {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #f5efe4;
+  }
+  .add-btn.added::before { content: "✓ "; }
+  .edit-card-btn {
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    color: var(--ink-3);
+    transition: all 0.15s;
+  }
+  .edit-card-btn:hover { background: var(--paper); color: var(--ink); border-color: var(--line); }
+  .view-post-link {
+    font-size: 12px;
+    color: var(--ink-3);
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 7px;
+    transition: all 0.15s;
+  }
+  .view-post-link:hover { background: var(--paper); color: var(--ink); }
+
+  /* ─── Modal ───────────────────────────────────────────── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(28, 26, 23, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 100;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 24px;
+    overflow-y: auto;
+  }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .modal, .form-modal {
+    background: var(--card);
+    border-radius: 18px;
+    max-width: 760px;
+    width: 100%;
+    max-height: none;
+    padding: 0;
+    position: relative;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--line);
+    animation: rise 0.22s ease;
+    margin: auto;
+  }
+  .form-modal { max-width: 720px; }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(4px);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    width: 34px; height: 34px;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink-3);
+    z-index: 2;
+    transition: all 0.15s;
+  }
+  .modal-close:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* Recipe view modal — editorial cookbook layout */
+  .recipe-view { padding: 0; }
+  .recipe-head {
+    padding: 40px 44px 28px;
+    background: linear-gradient(180deg, #fbf6ec 0%, #fff 100%);
+    border-bottom: 1px solid var(--line-soft);
+    border-radius: 18px 18px 0 0;
+  }
+  .recipe-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--amber-deep);
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .modal-title {
+    font-family: var(--serif);
+    font-size: 34px;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin-bottom: 14px;
+    padding-right: 52px;
+    text-wrap: balance;
+  }
+  .modal-meta {
+    display: flex; flex-wrap: wrap;
+    gap: 8px; align-items: center;
+    font-size: 13px; color: var(--ink-3);
+  }
+  .meta-chip {
+    background: rgba(255,255,255,0.7);
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+  .meta-chip.handle { font-style: italic; color: var(--ink-3); }
+
+  .recipe-body { padding: 32px 44px 36px; }
+  .recipe-body.split {
+    display: grid;
+    grid-template-columns: minmax(0, 260px) 1fr;
+    gap: 40px;
+  }
+  .modal-section { margin-bottom: 28px; }
+  .modal-section:last-child { margin-bottom: 0; }
+  .modal-section h3 {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--ink-4);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .modal-section p, .modal-section li {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .ingredients-panel {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 22px 22px 18px;
+    position: sticky;
+    top: 0;
+  }
+  .ingredients-panel h3 {
+    margin-bottom: 12px;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .ingredients-panel ul { list-style: none; padding: 0; }
+  .ingredients-panel li {
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    position: relative;
+    padding-left: 18px;
+  }
+  .ingredients-panel li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 14px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+    opacity: 0.7;
+  }
+  .ingredients-panel li:last-child { border-bottom: none; }
+
+  .instructions-list { counter-reset: step; list-style: none; padding: 0; }
+  .instructions-list li {
+    counter-increment: step;
+    position: relative;
+    padding: 0 0 18px 44px;
+    margin-bottom: 4px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .instructions-list li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 1px;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #f5efe4;
+    font-family: var(--serif);
+    font-size: 14px;
+    font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .instructions-list li:last-child { padding-bottom: 0; }
+
+  .recipe-narrative {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ink-2);
+    font-family: var(--serif);
+    font-style: italic;
+    padding: 0 16px;
+    border-left: 2px solid var(--amber);
+    margin: 8px 0;
+  }
+  .recipe-empty-state {
+    text-align: center;
+    padding: 28px 20px;
+    background: var(--paper);
+    border-radius: 12px;
+    color: var(--ink-3);
+    font-size: 14px;
+    font-style: italic;
+    font-family: var(--serif);
+  }
+  .modal-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--amber-deep);
+    text-decoration: none;
+    font-weight: 600;
+    transition: gap 0.15s;
+  }
+  .modal-link:hover { gap: 8px; text-decoration: underline; }
+  .modal-notes {
+    font-size: 13px;
+    color: var(--ink-3);
+    background: var(--paper);
+    border-radius: 10px;
+    padding: 12px 16px;
+    line-height: 1.55;
+    border: 1px solid var(--line-soft);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    padding: 20px 44px 32px;
+    border-top: 1px solid var(--line-soft);
+    background: var(--paper);
+    border-radius: 0 0 18px 18px;
+  }
+  .modal-add-btn {
+    flex: 1;
+    padding: 13px 22px;
+    border-radius: 10px;
+    border: none;
+    background: var(--ink);
+    color: #f5efe4;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+  }
+  .modal-add-btn:hover { background: #000; }
+  .modal-add-btn:active { transform: translateY(1px); }
+  .modal-add-btn.added { background: var(--green); }
+  .modal-add-btn.added:hover { background: #245d3c; }
+  .modal-edit-btn {
+    padding: 13px 22px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .modal-edit-btn:hover { background: var(--paper-deep); border-color: var(--ink-4); }
+
+  /* ─── Edit / add form ─────────────────────────────────── */
+  .form-modal { padding: 36px 40px 32px; }
+  .form-title {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    padding-right: 40px;
+    letter-spacing: -0.01em;
+  }
+  .form-subtitle {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-bottom: 24px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 16px;
+    margin-bottom: 8px;
+  }
+  .form-full { grid-column: 1 / -1; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 10px 13px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    resize: vertical;
+    background: #fff;
+    color: var(--ink);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(214, 138, 44, 0.15);
+  }
+  .form-group textarea { min-height: 96px; line-height: 1.55; font-family: var(--sans); }
+  .form-group .hint {
+    font-size: 11px;
+    color: var(--ink-4);
+    margin-top: 2px;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line-soft);
+    align-items: center;
+  }
+  .form-save-btn {
+    flex: 1;
+    padding: 13px;
+    border-radius: 10px;
+    border: none;
+    background: var(--ink);
+    color: #f5efe4;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .form-save-btn:hover { background: #000; }
+  .form-cancel-btn {
+    padding: 13px 22px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink-2);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .form-cancel-btn:hover { background: var(--paper); }
+  .form-delete-btn {
+    padding: 13px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--rose-tint);
+    background: #fff;
+    color: var(--rose);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-right: auto;
+  }
+  .form-delete-btn:hover { background: var(--rose-tint); border-color: var(--rose); }
+
+  /* ─── Planner ─────────────────────────────────────────── */
+  .toolbar-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--ink-2);
+    font-weight: 500;
+    transition: all 0.15s;
+    box-shadow: var(--shadow-sm);
+  }
+  .toolbar-btn:hover { background: var(--paper-deep); }
+  .toolbar-btn.danger:hover { border-color: var(--rose); color: var(--rose); background: var(--rose-tint); }
+
+  .planner-list { display: grid; gap: 10px; }
+  .planner-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.15s, transform 0.15s;
+  }
+  .planner-item:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .planner-item-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink-3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 500;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+  }
+  .planner-item-info { flex: 1; min-width: 0; }
+  .planner-item-info .name {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .planner-item-info .meta { font-size: 12px; color: var(--ink-3); }
+  .remove-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--ink-4);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 8px;
+    line-height: 1;
+    transition: all 0.15s;
+  }
+  .remove-btn:hover { color: var(--rose); background: var(--rose-tint); border-color: var(--rose-tint); }
+
+  /* ─── Grocery ─────────────────────────────────────────── */
+  .grocery-source-note {
+    background: var(--amber-tint);
+    border: 1px solid #efd9a8;
+    border-radius: 12px;
+    padding: 14px 18px 14px 44px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--amber-deep);
+    line-height: 1.55;
+    position: relative;
+  }
+  .grocery-source-note::before {
+    content: "!";
+    position: absolute;
+    left: 16px;
+    top: 14px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--amber-deep);
+    color: #fbf1de;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif);
+  }
+  .grocery-section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .grocery-section h3 {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--ink);
+    text-transform: none;
+    letter-spacing: -0.005em;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .grocery-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 0;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .grocery-item + .grocery-item { border-top: 1px dashed var(--line-soft); }
+  .grocery-item input[type=checkbox] {
+    margin-top: 4px;
+    accent-color: var(--amber);
+    flex-shrink: 0;
+    width: 16px; height: 16px;
+    cursor: pointer;
+  }
+  .grocery-item label { cursor: pointer; line-height: 1.55; flex: 1; }
+  .grocery-item label.checked { text-decoration: line-through; color: var(--ink-4); }
+
+  /* ─── Manage ──────────────────────────────────────────── */
+  .manage-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .manage-section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+  }
+  .manage-section-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .manage-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--amber-tint);
+    color: var(--amber-deep);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 500;
+    border: 1px solid #efd9a8;
+  }
+  .manage-icon.slate { background: var(--slate-tint); color: var(--slate); border-color: #d8d0bc; }
+  .manage-icon.green { background: var(--green-tint); color: var(--green); border-color: #c9d8c2; }
+  .manage-icon.ink { background: #f0eadd; color: var(--ink); border-color: var(--line); }
+  .manage-text { flex: 1; }
+  .manage-section h2 {
+    font-family: var(--serif);
+    font-size: 21px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+  }
+  .manage-section p {
+    font-size: 14px;
+    color: var(--ink-3);
+    line-height: 1.6;
+  }
+  .manage-section p strong { color: var(--ink-2); font-weight: 600; }
+  .manage-section .note {
+    font-size: 12px;
+    color: var(--ink-4);
+    margin-top: 12px;
+    font-style: italic;
+  }
+  .instructions-strip {
+    background: var(--paper);
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--ink-3);
+    line-height: 1.6;
+  }
+  .instructions-strip ol { padding-left: 18px; margin: 4px 0 0; }
+  .instructions-strip li { padding: 2px 0; }
+  .instructions-strip li::marker { color: var(--amber-deep); font-weight: 600; }
+
+  .btn-primary {
+    padding: 11px 22px;
+    border-radius: 10px;
+    border: none;
+    background: var(--ink);
+    color: #f5efe4;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+  }
+  .btn-primary:hover { background: #000; }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-secondary {
+    padding: 11px 22px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover { background: var(--paper); border-color: var(--ink-4); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+  .file-input-label {
+    padding: 11px 18px 11px 40px;
+    border-radius: 10px;
+    border: 1px dashed var(--ink-4);
+    background: var(--paper);
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .file-input-label::before {
+    content: "↑";
+    position: absolute;
+    left: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--amber-deep);
+  }
+  .file-input-label:hover {
+    background: var(--amber-tint);
+    border-color: var(--amber);
+    color: var(--amber-deep);
+  }
+  input[type=file] { display: none; }
+
+  .import-status {
+    margin-top: 14px;
+    padding: 12px 16px 12px 42px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    display: none;
+    position: relative;
+    border: 1px solid transparent;
+  }
+  .import-status::before {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    font-family: var(--serif);
+  }
+  .import-status.success {
+    background: var(--green-tint);
+    color: var(--green);
+    border-color: #c9d8c2;
+    display: block;
+  }
+  .import-status.success::before { content: "✓"; background: var(--green); }
+  .import-status.error {
+    background: var(--rose-tint);
+    color: var(--rose);
+    border-color: #e8c5c0;
+    display: block;
+  }
+  .import-status.error::before { content: "!"; background: var(--rose); }
+  .import-status.info {
+    background: #e6eef5;
+    color: #2d5a83;
+    border-color: #c8d8e7;
+    display: block;
+  }
+  .import-status.info::before { content: "i"; background: #2d5a83; font-style: italic; }
+
+  .collection-picker {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line-soft);
+    display: none;
+  }
+  .collection-picker h4 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+  .collection-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 240px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+    padding: 4px;
+  }
+  .collection-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--paper);
+    transition: all 0.15s;
+  }
+  .collection-item:hover { background: var(--paper-deep); }
+  .collection-item input[type=checkbox] {
+    accent-color: var(--amber);
+    width: 16px; height: 16px;
+    cursor: pointer;
+  }
+  .collection-item label {
+    font-size: 14px;
+    cursor: pointer;
+    flex: 1;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+  .collection-item .count {
+    font-size: 11px;
+    color: var(--ink-4);
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ─── Empty + no results ──────────────────────────────── */
+  .empty-state {
+    text-align: center;
+    padding: 80px 24px;
+    color: var(--ink-3);
+    background: var(--card);
+    border: 1px dashed var(--line);
+    border-radius: 16px;
+  }
+  .empty-state .glyph {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 56px;
+    color: var(--amber);
+    opacity: 0.55;
+    line-height: 1;
+    margin-bottom: 18px;
+    display: block;
+  }
+  .empty-state p {
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .empty-state small {
+    font-size: 13px;
+    color: var(--ink-3);
+    line-height: 1.55;
+    display: block;
+    max-width: 36ch;
+    margin: 0 auto;
+  }
+  .no-results {
+    text-align: center;
+    padding: 64px 24px;
+    color: var(--ink-3);
+    font-size: 15px;
+    font-family: var(--serif);
+    font-style: italic;
+    background: var(--card);
+    border: 1px dashed var(--line);
+    border-radius: 16px;
+  }
+
+  /* ─── Responsive ──────────────────────────────────────── */
+  @media (max-width: 720px) {
+    .nav { height: auto; padding: 14px 18px; gap: 12px; }
+    .nav-brand { font-size: 19px; }
+    .nav-count { width: 100%; margin-left: 0; order: 99; font-size: 11px; }
+    .panel { padding: 28px 18px 60px; }
+    .page-title { font-size: 30px; }
+    .recipe-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .filters { gap: 8px; padding: 12px; }
+    .recipe-head { padding: 32px 24px 22px; }
+    .recipe-body { padding: 24px; }
+    .recipe-body.split { grid-template-columns: 1fr; gap: 24px; }
+    .ingredients-panel { position: static; }
+    .modal-actions { padding: 18px 24px 24px; flex-direction: column-reverse; }
+    .modal-actions button { width: 100%; }
+    .modal-title { font-size: 26px; padding-right: 40px; }
+    .form-modal { padding: 28px 22px 22px; }
+    .form-actions { flex-wrap: wrap; }
+    .form-delete-btn { order: 99; margin-right: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-brand">Recipe <span>Catalog</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tab-catalog" onclick="switchTab('catalog')">Browse</button>
+    <button class="nav-tab" id="tab-planner" onclick="switchTab('planner')">My Week<span id="planner-badge"></span></button>
+    <button class="nav-tab" id="tab-grocery" onclick="switchTab('grocery')">Grocery List</button>
+    <button class="nav-tab" id="tab-manage" onclick="switchTab('manage')">Manage</button>
+  </div>
+  <div class="nav-count" id="nav-count"></div>
+</div>
+
+<!-- BROWSE -->
+<div class="panel active" id="panel-catalog">
+  <div class="page-head">
+    <div class="page-head-text">
+      <h1 class="page-title">Things I Apparently Cook Now</h1>
+      <p class="page-sub">Pre-loaded with a handful of saved recipes as an example. Tap any card to view the full recipe and hit <strong>+ Plan</strong> to add it to your week — or jump to <strong>Manage</strong> to add and edit your own.</p>
+    </div>
+  </div>
+  <div class="filters">
+    <div class="filter-group search-box">
+      <label>Search</label>
+      <input type="text" id="search" placeholder="Search recipes..." oninput="applyFilters()">
+    </div>
+    <div class="filter-group">
+      <label>Status</label>
+      <select id="filter-status" onchange="applyFilters()">
+        <option value="">All statuses</option>
+        <option value="Complete">Complete</option>
+        <option value="Needs review">Needs review</option>
+        <option value="Link only">Link only</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Category</label>
+      <select id="filter-category" onchange="applyFilters()"></select>
+    </div>
+    <div class="filter-group">
+      <label>Cuisine</label>
+      <select id="filter-cuisine" onchange="applyFilters()"></select>
+    </div>
+    <div class="filter-group">
+      <label>Protein</label>
+      <select id="filter-protein" onchange="applyFilters()"></select>
+    </div>
+    <div class="results-count" id="results-count"></div>
+  </div>
+  <div class="recipe-grid" id="recipe-grid"></div>
+  <div class="no-results" id="no-results" style="display:none">No recipes match your filters.</div>
+</div>
+
+<!-- PLANNER -->
+<div class="panel" id="panel-planner">
+  <div class="page-head">
+    <div class="page-head-text">
+      <h1 class="page-title">This <em>week's</em> plan</h1>
+      <p class="page-sub">Recipes you've earmarked for the coming week. Generate a grocery list from this in one click.</p>
+    </div>
+    <div class="page-head-actions">
+      <button class="toolbar-btn danger" onclick="clearPlanner()">Clear all</button>
+    </div>
+  </div>
+  <div id="planner-content"></div>
+</div>
+
+<!-- GROCERY -->
+<div class="panel" id="panel-grocery">
+  <div class="page-head">
+    <div class="page-head-text">
+      <h1 class="page-title"><em>Grocery</em> list</h1>
+      <p class="page-sub">Every ingredient from this week's plan, grouped by recipe. Check items as you shop, or copy the whole list to your phone.</p>
+    </div>
+    <div class="page-head-actions">
+      <button class="toolbar-btn" onclick="copyList()">Copy to clipboard</button>
+    </div>
+  </div>
+  <div id="grocery-content"></div>
+</div>
+
+<!-- MANAGE -->
+<div class="panel" id="panel-manage">
+  <div class="page-head">
+    <div class="page-head-text">
+      <h1 class="page-title"><em>Manage</em> the catalog</h1>
+      <p class="page-sub">Add recipes by hand, bulk-import from Instagram or another catalog file, or back up everything as JSON.</p>
+    </div>
+  </div>
+  <div class="manage-grid">
+    <div class="manage-section">
+      <div class="manage-section-head">
+        <div class="manage-icon">+</div>
+        <div class="manage-text">
+          <h2>Add a recipe by hand</h2>
+          <p>Open a blank form and fill in as much or as little as you have — name and a link is enough to get started.</p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="openAddForm()">+ New recipe</button>
+      </div>
+    </div>
+
+    <div class="manage-section">
+      <div class="manage-section-head">
+        <div class="manage-icon slate">Ig</div>
+        <div class="manage-text">
+          <h2>Import from Instagram</h2>
+          <p>Bulk-import every post you've saved on Instagram. New posts come in as <em>Needs review</em> so you can clean them up after.</p>
+        </div>
+      </div>
+      <div class="instructions-strip">
+        <strong style="color: var(--ink-2);">How to get the file:</strong>
+        <ol>
+          <li>In Instagram, go to <strong>Settings &rarr; Your Activity &rarr; Download your information</strong>.</li>
+          <li>Request a JSON export and wait for the email (usually under an hour).</li>
+          <li>Open the downloaded zip and find <strong>saved_collections.json</strong> inside <em>your_instagram_activity/saved/</em>.</li>
+          <li>Upload it below — you'll pick which collections to import next.</li>
+        </ol>
+      </div>
+      <div class="btn-row" style="margin-top: 16px;">
+        <label class="file-input-label" for="ig-import">Upload saved_collections.json</label>
+        <input type="file" id="ig-import" accept=".json" onchange="handleIGImport(event)">
+      </div>
+      <div id="ig-status" class="import-status"></div>
+      <div class="collection-picker" id="collection-picker">
+        <h4>Choose collections to import</h4>
+        <div class="collection-list" id="collection-list"></div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="confirmIGImport()">Import selected</button>
+          <button class="btn-secondary" onclick="cancelIGImport()">Cancel</button>
+        </div>
+      </div>
+      <p class="note">Duplicates (matched by post URL) are skipped automatically.</p>
+    </div>
+
+    <div class="manage-section">
+      <div class="manage-section-head">
+        <div class="manage-icon green">{ }</div>
+        <div class="manage-text">
+          <h2>Import a catalog file</h2>
+          <p>Load recipes from a JSON file you (or someone else) exported from this tool. Existing recipes are skipped.</p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <label class="file-input-label" for="catalog-import">Upload catalog JSON</label>
+        <input type="file" id="catalog-import" accept=".json" onchange="handleCatalogImport(event)">
+      </div>
+      <div id="catalog-status" class="import-status"></div>
+    </div>
+
+    <div class="manage-section">
+      <div class="manage-section-head">
+        <div class="manage-icon ink">↓</div>
+        <div class="manage-text">
+          <h2>Back up your catalog</h2>
+          <p>Download the entire catalog as a JSON file. Useful for backups or moving to another browser.</p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="exportCatalog()">Download recipe-catalog.json</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="modal-overlay" id="view-modal" onclick="closeViewIfOverlay(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeView()">&#x2715;</button>
+    <div id="view-content"></div>
+  </div>
+</div>
+
+<!-- EDIT/ADD MODAL -->
+<div class="modal-overlay" id="edit-modal" onclick="closeEditIfOverlay(event)">
+  <div class="form-modal">
+    <button class="modal-close" onclick="closeEdit()">&#x2715;</button>
+    <div class="form-title" id="form-title">Add recipe</div>
+    <div class="form-subtitle" id="form-subtitle">Capture as much as you want — only the name is required.</div>
+    <div class="form-grid">
+      <div class="form-group form-full">
+        <label>Recipe name *</label>
+        <input type="text" id="f-name" placeholder="e.g. One Pan Chicken and Leek Pie">
+      </div>
+      <div class="form-group">
+        <label>Creator handle</label>
+        <input type="text" id="f-handle" placeholder="@username">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="f-status">
+          <option value="Complete">Complete</option>
+          <option value="Needs review">Needs review</option>
+          <option value="Link only">Link only</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <input type="text" id="f-category" placeholder="e.g. Dinner, Lunch, Snack" list="cat-suggestions">
+        <datalist id="cat-suggestions">
+          <option value="Dinner"><option value="Lunch"><option value="Breakfast">
+          <option value="Snack"><option value="Dessert"><option value="Salad">
+          <option value="Appetizer"><option value="Side"><option value="Drink"><option value="Meal Prep">
+        </datalist>
+      </div>
+      <div class="form-group">
+        <label>Cuisine</label>
+        <input type="text" id="f-cuisine" placeholder="e.g. Mediterranean, American">
+      </div>
+      <div class="form-group">
+        <label>Main protein / key ingredient</label>
+        <input type="text" id="f-protein" placeholder="e.g. Chicken, Pasta">
+      </div>
+      <div class="form-group">
+        <label>Original URL</label>
+        <input type="url" id="f-url" placeholder="https://www.instagram.com/reel/...">
+      </div>
+      <div class="form-group form-full">
+        <label>Ingredients (one per line)</label>
+        <textarea id="f-ingredients" rows="6" placeholder="2 chicken thighs&#10;1 tbsp olive oil&#10;3 garlic cloves, minced"></textarea>
+      </div>
+      <div class="form-group form-full">
+        <label>Instructions</label>
+        <textarea id="f-instructions" rows="6" placeholder="1. Preheat oven to 400F.&#10;2. ..."></textarea>
+      </div>
+      <div class="form-group form-full">
+        <label>Source notes</label>
+        <input type="text" id="f-notes" placeholder="e.g. Full recipe in caption">
+      </div>
+    </div>
+    <div class="form-actions" id="form-actions">
+      <button class="form-cancel-btn" onclick="closeEdit()">Cancel</button>
+      <button class="form-save-btn" onclick="saveRecipe()">Save recipe</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SEED = [{"Recipe Name":"Taco Bowl (lifestyle post)","Creator Handle":"","Category":"Dinner","Cuisine":"Mexican","Main Protein / Key Ingredient":"Ground Beef","Ingredients":"Rice\nPinto beans\nLettuce\nTomato\nSour cream\nCheese\nGround beef\nSpicy Doritos (side)","Instructions":"Casual lifestyle description, no method given. Build a taco bowl with the listed ingredients.","Original URL":"https://www.instagram.com/p/DSXyy-flIb0/","Source Notes":"Caption only - lifestyle post, not a structured recipe","Status":"Link only"},{"Recipe Name":"High-Protein Day Mini Meals (lifestyle post)","Creator Handle":"","Category":"Meal Ideas","Cuisine":"American","Main Protein / Key Ingredient":"Mixed","Ingredients":"No specific ingredients listed in caption.","Instructions":"Lifestyle post about a 1,581 calorie / 159g protein day. No recipe details.","Original URL":"https://www.instagram.com/p/DUsAu7UEZHn/","Source Notes":"Caption only - lifestyle post, no recipe","Status":"Link only"},{"Recipe Name":"High-Protein, High-Fiber Mini Meals & Snacks","Creator Handle":"","Category":"Snacks","Cuisine":"American","Main Protein / Key Ingredient":"Mixed","Ingredients":"No specific ingredients listed in caption.","Instructions":"Lifestyle post about high-protein/high-fiber mini meals and snacks. Visual content only.","Original URL":"https://www.instagram.com/reel/DX-ntdjMb3l/","Source Notes":"Reel - recipe details in video, not caption","Status":"Link only"},{"Recipe Name":"Mediterranean Smash Tacos","Creator Handle":"","Category":"Dinner","Cuisine":"Mediterranean","Main Protein / Key Ingredient":"Beef/Lamb","Ingredients":"No specific ingredients listed in caption.","Instructions":"Caption describes them as high-protein, high-fiber tacos with healthy fats. Recipe details in video.","Original URL":"https://www.instagram.com/reel/DXFTOPEyRfp/","Source Notes":"Reel - recipe details in video, not caption","Status":"Link only"},{"Recipe Name":"Chocolate Peanut Butter Protein Oats","Creator Handle":"","Category":"Breakfast","Cuisine":"American","Main Protein / Key Ingredient":"Oats","Ingredients":"No specific ingredients listed in caption.","Instructions":"Caption mentions simple, balanced chocolate peanut butter protein oats. Full recipe in video.","Original URL":"https://www.instagram.com/reel/DFKmopkxaG1/","Source Notes":"Reel - recipe details in video, not caption","Status":"Link only"},{"Recipe Name":"Steak & Roasted Veggie Bowl with Balsamic Dressing","Creator Handle":"","Category":"Dinner","Cuisine":"American","Main Protein / Key Ingredient":"Steak","Ingredients":"Steak\nRoasted veggies\nJasmine rice\nBalsamic dressing","Instructions":"Cook steak, roast veggies, serve over jasmine rice and drizzle with balsamic dressing. Specific quantities not provided in caption.","Original URL":"https://www.instagram.com/reel/DXDFMotgnKv/","Source Notes":"Caption gives ingredient list, no measurements or detailed steps","Status":"Needs review"},{"Recipe Name":"Picnic Pesto Turkey & Avocado Bacon Sandwich","Creator Handle":"","Category":"Lunch","Cuisine":"American","Main Protein / Key Ingredient":"Turkey","Ingredients":"Turkey\nPesto\nHomemade Caesar dressing\nAvocado\nBacon\nBread","Instructions":"Layer turkey, pesto, homemade Caesar dressing, avocado, and bacon on bread. Specific measurements not in caption.","Original URL":"https://www.instagram.com/reel/DXvQNrEswpC/","Source Notes":"Caption lists components, no measurements","Status":"Needs review"},{"Recipe Name":"Tomato Girl Summer Snack","Creator Handle":"","Category":"Snack","Cuisine":"Italian-inspired","Main Protein / Key Ingredient":"Tomato","Ingredients":"Recipe gated behind link in bio.","Instructions":"Caption directs to link in bio for full recipe.","Original URL":"https://www.instagram.com/p/DX1X0Cojpyq/","Source Notes":"Recipe gated - 'link in bio'","Status":"Link only"},{"Recipe Name":"Strawberry-Lemon Loaf Cake","Creator Handle":"@chefmilliepeartree","Category":"Dessert","Cuisine":"American","Main Protein / Key Ingredient":"Strawberry/Lemon","Ingredients":"Recipe gated behind link in bio.","Instructions":"Caption directs to link in bio for full recipe.","Original URL":"https://www.instagram.com/p/DX1X0Cojpyq/","Source Notes":"Recipe gated - 'link in bio'","Status":"Link only"},{"Recipe Name":"Spicy Garlic Bread with Bread & Butter Pickles","Creator Handle":"@bubbiespickles","Category":"Side","Cuisine":"American","Main Protein / Key Ingredient":"Bread","Ingredients":"Garlic bread\nBubbies Bread & Butter Pickles\nSpicy seasonings","Instructions":"Sponsored post, full measurements not included in caption.","Original URL":"https://www.instagram.com/reel/DXHtnieiavF/","Source Notes":"Sponsored post, recipe in video","Status":"Needs review"},{"Recipe Name":"Family Meal Prep: Blackened Chicken & Mexican Street Corn","Creator Handle":"","Category":"Meal Prep","Cuisine":"Mexican-American","Main Protein / Key Ingredient":"Chicken","Ingredients":"Blackened Chicken\nMexican Street Corn\n(Additional items mentioned but caption truncated)","Instructions":"Weekly meal prep for family of three with high-protein focus. Comment-gated for full recipes.","Original URL":"https://www.instagram.com/reel/DXFm6Nwj-D7/","Source Notes":"Recipe gated - comment to receive","Status":"Link only"},{"Recipe Name":"Viral Slow Cooker Pasta","Creator Handle":"@baynigro","Category":"Dinner","Cuisine":"Italian-American","Main Protein / Key Ingredient":"Pasta","Ingredients":"Recipe gated behind link in bio.","Instructions":"Caption directs to link in bio for full recipe and review.","Original URL":"https://www.instagram.com/p/DXFNDxWk4fl/","Source Notes":"Recipe gated - 'link in bio'","Status":"Link only"},{"Recipe Name":"Mediterranean Lemon Chicken Bowl","Creator Handle":"","Category":"Dinner","Cuisine":"Mediterranean","Main Protein / Key Ingredient":"Chicken","Ingredients":"Recipe gated. Macros: 58g protein, 27g fat, 73g carbs, 769 calories per serve.","Instructions":"Comment 'recipe' to receive full recipe via DM.","Original URL":"https://www.instagram.com/reel/DW8qOewAeKr/","Source Notes":"Recipe gated - comment to receive","Status":"Link only"},{"Recipe Name":"Strawberry Fluff Cup","Creator Handle":"","Category":"Dessert","Cuisine":"American","Main Protein / Key Ingredient":"Strawberry","Ingredients":"Recipe gated. Strawberry fluff cup mentioned as part of a 'Homemade cookbook'.","Instructions":"Comment to receive recipe link.","Original URL":"https://www.instagram.com/reel/DXArrgajG8_/","Source Notes":"Recipe gated - in creator's cookbook","Status":"Link only"},{"Recipe Name":"Chewy & Gooey Chocolate Chip Cookies","Creator Handle":"@ivskitchen","Category":"Dessert","Cuisine":"American","Main Protein / Key Ingredient":"Chocolate","Ingredients":"Recipe gated behind link in bio.","Instructions":"Part of '20 recipes to learn in your 20s' series. Link in bio for full recipe.","Original URL":"https://www.instagram.com/reel/DW9hfqCk0Aw/","Source Notes":"Recipe gated - 'link in bio'","Status":"Link only"},{"Recipe Name":"Lemon Paprika Chicken with Avocado & Feta","Creator Handle":"","Category":"Dinner","Cuisine":"Mediterranean","Main Protein / Key Ingredient":"Chicken","Ingredients":"FOR THE CHICKEN:\nBoneless skinless chicken thighs\nLemon juice\nLemon zest\nOlive oil\nGarlic\nPaprika\nDried oregano\nSalt\nBlack pepper\n\nFOR THE TOPPING:\nAvocados\nFeta cheese\nFresh dill\nFresh chives\nLemon juice\nSalt & pepper to taste","Instructions":"Marinate chicken thighs in lemon juice, lemon zest, olive oil, garlic, paprika, oregano, salt, and pepper. Roast until cooked through (about 30 minutes total). Top with a mixture of avocado, feta, dill, chives, lemon juice, and seasoning. Serve.","Original URL":"https://www.instagram.com/reel/DW1jSFFDx-F/","Source Notes":"Caption has ingredient list; method summarized from video description","Status":"Complete"},{"Recipe Name":"Honey Garlic Glazed Salmon","Creator Handle":"","Category":"Dinner","Cuisine":"Asian-inspired","Main Protein / Key Ingredient":"Salmon","Ingredients":"Salmon fillets\nHoney\nGarlic\n(Glaze ingredients - exact measurements not in caption)","Instructions":"Cook salmon until tender and flaky, coated in a glossy honey garlic glaze that balances sweet, savory, and slightly tangy flavors. Full measurements in video.","Original URL":"https://www.instagram.com/reel/DVyl7uDlaaS/","Source Notes":"Caption describes dish; measurements in video","Status":"Needs review"},{"Recipe Name":"One Pan Chicken and Leek Pie","Creator Handle":"","Category":"Dinner","Cuisine":"British","Main Protein / Key Ingredient":"Chicken","Ingredients":"Serves 4:\n3 garlic cloves, minced\n1 leek, finely sliced\n600g boneless skinless chicken thighs, roughly chopped\n1 tsp paprika\n1 tsp oregano\n1 tbsp plain flour\n300ml single cream\n300ml chicken stock\n200g frozen peas\n1 sheet puff pastry, sliced into squares\n1 egg, whisked for egg wash\n1 tbsp vegetable oil","Instructions":"1. Heat pan on medium with 1 tbsp vegetable oil.\n2. Add garlic and leeks; fry until leeks soften.\n3. Add chopped chicken, paprika, oregano, salt, and pepper. Stir and fry 8 minutes.\n4. Sprinkle in flour, stir, then pour in cream, stock, and frozen peas. Simmer 5 minutes while preheating oven to 200C/180C fan.\n5. Remove from heat; arrange puff pastry squares over the chicken sauce. Brush with egg wash.\n6. Bake 25 minutes until golden and bubbling. Serve.","Original URL":"https://www.instagram.com/reel/DVwGt1Div3x/","Source Notes":"Full recipe in caption (sponsored by ProCook)","Status":"Complete"},{"Recipe Name":"Crispy Chicken Honey Soy Noodles (20-min)","Creator Handle":"","Category":"Dinner","Cuisine":"Asian-inspired","Main Protein / Key Ingredient":"Chicken","Ingredients":"Crispy shredded chicken (Aldi UK)\nMedium egg noodles\nLight soy sauce\nChopped garlic\nHoney\nSmoked paprika\nBrown sugar\nSesame seeds\nChinese salt & pepper seasoning","Instructions":"20-minute quick recipe. Cook crispy shredded chicken and egg noodles. Combine with sauce of soy sauce, garlic, honey, smoked paprika, brown sugar, and seasonings. Top with sesame seeds. Specific measurements not in caption.","Original URL":"https://www.instagram.com/reel/DTTDv6ODAui/","Source Notes":"Caption lists ingredients only","Status":"Needs review"},{"Recipe Name":"Flatbread with Crunchy Chicken","Creator Handle":"@kookmutsjes","Category":"Dinner","Cuisine":"Dutch","Main Protein / Key Ingredient":"Chicken","Ingredients":"Recipe gated. Original caption is in Dutch.","Instructions":"Translation of caption: 'In the mood for something crunchy and savory? This flatbread with crispy chicken is highly recommended! The crispy chicken and soft, thin bread together create a delicious combination you'll want to make often. Comment recept and the recipe will pop into your DM. Direct link in bio.'","Original URL":"https://www.instagram.com/reel/DVgOnKojCfI/","Source Notes":"Caption in Dutch (translated). Recipe gated - comment or link in bio","Status":"Link only"},{"Recipe Name":"Mediterranean Chicken & Vegetable Stew","Creator Handle":"","Category":"Dinner","Cuisine":"Mediterranean","Main Protein / Key Ingredient":"Chicken","Ingredients":"500g skinless chicken thighs\n2 tbsp extra-virgin olive oil\n1 onion, diced\n2 garlic cloves, minced\n2 tbsp tomato paste\n2 large carrots, sliced\n2 medium potatoes, cubed\n4 cups low-sodium chicken broth\n1 tsp dried oregano\n3/4 cup green peas (fresh or frozen)\n3-4 fresh thyme sprigs (plus extra for garnish)\nSalt & black pepper\nWhole-grain sourdough, sliced (to serve)","Instructions":"1. Heat 1 tbsp olive oil in a pot. Brown chicken 5 minutes; remove. Add onion, cook 3 minutes. Add garlic and tomato paste; cook 1 minute.\n2. Return chicken to pot. Add carrots, potatoes, broth, oregano, thyme sprigs, salt, and pepper. Simmer 25 minutes until chicken is tender.\n3. Remove chicken, shred, return to pot. Add peas; simmer 5 minutes. Adjust seasoning.\n4. Discard thyme stems. Drizzle with remaining 1 tbsp olive oil. Garnish with fresh thyme and pepper. Serve hot with sourdough.","Original URL":"https://www.instagram.com/reel/DWpPW3yDcPU/","Source Notes":"Full recipe in caption","Status":"Complete"},{"Recipe Name":"Butter Chicken NaanPot","Creator Handle":"","Category":"Dinner","Cuisine":"Indian","Main Protein / Key Ingredient":"Chicken","Ingredients":"Butter chicken curry\nNaan bread (used as bowl)","Instructions":"Restaurant promo - butter chicken served inside a naan bowl. Full recipe not provided. Visit creator in Glasgow.","Original URL":"https://www.instagram.com/reel/DTqTgJfDFMj/","Source Notes":"Restaurant promo - no recipe in caption","Status":"Link only"},{"Recipe Name":"Flatbread with Butter Chicken","Creator Handle":"@kookmutsjes","Category":"Dinner","Cuisine":"Dutch/Indian fusion","Main Protein / Key Ingredient":"Chicken","Ingredients":"Recipe gated. Original caption is in Dutch.","Instructions":"Translation of caption: 'Make this delicious flatbread with butter chicken at home and enjoy a dish that's simple to make but tastes great! Perfect for busy days or cozy evenings. Comment recept and the recipe will pop into your DM. Direct link in bio.'","Original URL":"https://www.instagram.com/reel/DWRPHbeDcya/","Source Notes":"Caption in Dutch (translated). Recipe gated - comment or link in bio","Status":"Link only"},{"Recipe Name":"Sweet Potato Bowl","Creator Handle":"","Category":"Dinner","Cuisine":"Tex-Mex","Main Protein / Key Ingredient":"Ground Beef","Ingredients":"Ground beef\nTaco seasoning\nCottage cheese\nAvocado\nSweet potato","Instructions":"Cook ground beef with taco seasoning. Serve over sweet potato with cottage cheese and avocado. Specific measurements not provided.","Original URL":"https://www.instagram.com/reel/DWPF9idkf0g/","Source Notes":"Caption lists ingredients, no measurements","Status":"Needs review"},{"Recipe Name":"Mediterranean Chicken Shawarma Wraps","Creator Handle":"","Category":"Lunch","Cuisine":"Mediterranean","Main Protein / Key Ingredient":"Chicken","Ingredients":"1. 500g chicken breast, thinly sliced\n2. 4 whole-grain flatbreads or pita\n3. 2 Tbsp olive oil\n4. 1 tsp cumin, 1 tsp paprika, 1/2 tsp coriander, 1/2 tsp black pepper\n5. 1 tsp dried oregano\n6. Tzatziki sauce: 1 cup Greek yogurt, 1 garlic clove (minced), 1/2 cucumber (grated and squeezed), 1 Tbsp olive oil, 1 tsp lemon juice, salt to taste\n7. Fresh parsley, chopped","Instructions":"1. Mix olive oil, spices, and oregano; coat chicken and marinate 15 minutes.\n2. Grill or pan-sear chicken 5-6 minutes per side until charred and cooked.\n3. Make tzatziki: combine yogurt, garlic, cucumber, olive oil, lemon juice, and salt.\n4. Warm flatbreads 1-2 minutes.\n5. Assemble: place chicken on bread, drizzle with tzatziki, sprinkle parsley.\n6. Roll tightly and optionally grill wrap 1 minute per side for crisp edges.\n7. Serve hot, garnished with extra parsley.","Original URL":"https://www.instagram.com/reel/DWSFrlcjYAu/","Source Notes":"Full recipe in caption","Status":"Complete"},{"Recipe Name":"Crispy Sweet Potato Toasts with Brie, Cranberries & Honey Garlic Walnuts","Creator Handle":"","Category":"Appetizer","Cuisine":"American","Main Protein / Key Ingredient":"Sweet Potato","Ingredients":"BASE (Serves 4):\n2 large sweet potatoes, sliced into 1-inch rounds\n2 tbsp olive oil\n1/2 tsp salt\n1/4 tsp black pepper\n\nTOPPING:\n6-8 oz Brie cheese, sliced\n1/2 cup dried cranberries\n\nHONEY GARLIC WALNUTS:\n1/2 cup walnuts, roughly chopped\n2 tbsp honey\n1 small garlic clove, finely minced\n1/2 tsp chili flakes (optional)\nPinch of salt\n\nGARNISH:\nFresh rosemary sprigs\nChopped parsley or thyme","Instructions":"1. Preheat oven to 425F (220C). Arrange sweet potato slices on a lined baking sheet. Brush with olive oil; season with salt and pepper. Roast 25-30 minutes, flipping halfway, until crispy on edges and tender inside.\n2. Place Brie slices on hot sweet potatoes. Return to oven 5-7 minutes until Brie melts but holds shape.\n3. In a small pan over medium heat, toast walnuts 2-3 minutes. Add honey, garlic, chili flakes, and salt. Stir 1-2 minutes until glossy and sticky. Remove from heat.\n4. Top melted Brie with dried cranberries. Spoon honey garlic walnuts over the top. Garnish with rosemary and chopped herbs. Drizzle remaining honey glaze over everything.","Original URL":"https://www.instagram.com/reel/DV1YQJLAk2x/","Source Notes":"Full recipe in caption","Status":"Complete"},{"Recipe Name":"Crispy Garlic Parmesan Chicken Wraps (Sheet Pan)","Creator Handle":"","Category":"Lunch","Cuisine":"American","Main Protein / Key Ingredient":"Chicken","Ingredients":"MAKES 10 WRAPS - 423 cal/41g protein/25g carbs/18g fat per wrap\n\nGARLIC PARMESAN CHICKEN:\n600g raw boneless skinless chicken thighs, cubed\n600g raw chicken breast, cubed\n2.5 tsp salt\n2 tsp chili flakes\n3 tsp parsley\n4 tsp Italian herbs\n3 tsp paprika\n4 tsp garlic granules or powder\n200g grated parmesan\n6 tsp olive oil\nAvocado cooking spray\n\nGARLIC PARMESAN CREAMY SAUCE:\n350g light evaporated milk\n2 tsp Italian herbs\n1 tsp garlic powder\n1 tsp paprika\n80g grated parmesan\n100g grated parmesan\n15g light butter\n\nWRAPS & FILLING:\n10 low-carb wraps (Mission)\nShredded lettuce\nChopped tomatoes\nChopped onions","Instructions":"1. Slice chicken breast and thighs into cubes. Add seasonings with grated parmesan and a drizzle of olive oil. Mix until well coated.\n2. In a pan on low heat, melt light butter with seasonings. Toast 1 minute, then add evaporated milk, extra parmesan, and cream cheese. Stir until smooth and creamy.\n3. Line a sheet pan with parchment. Spread marinated chicken evenly (do not overcrowd), spray with cooking spray, then bake at 200C (390F) for 20-22 minutes until crispy.\n4. While chicken is hot, add extra parmesan and parsley. Mix until coated and extra cheesy.\n5. Assemble wraps with shredded lettuce, onion, tomato, crispy chicken, and sauce.\n\nSTORAGE: Store chicken and sauce separately in fridge. Reheat chicken in oven/air fryer 4-5 min at 180C (370F). Warm sauce in pan.","Original URL":"https://www.instagram.com/reel/DWb_GukgnMV/","Source Notes":"Full recipe in caption","Status":"Complete"},{"Recipe Name":"Stuffed Burger Buns (Kapali Hamburger)","Creator Handle":"","Category":"Dinner","Cuisine":"Turkish","Main Protein / Key Ingredient":"Ground Beef","Ingredients":"Original caption in Turkish. Translation:\n\nDOUGH:\n1 cup warm milk\n1 small cup warm water\n1 tbsp sugar\n1/2 packet instant yeast (5g)\n1 egg (yolk reserved for top)\n1 dessert spoon salt\n4-4.5 cups flour\n2 tbsp butter\n\nMEATBALL:\n500g ground meat\n1 dessert spoon salt\n1 tsp black pepper\n1 dessert spoon pekmez (grape molasses)\n\nCARAMELIZED ONIONS:\n2 large yellow onions\n2 tbsp olive oil\n1 tsp salt\n1 dessert spoon sugar\n\nFILLING:\nBurger cheese\nRoasted red pepper\n\nTOPPING:\nEgg yolk\nSesame seeds\n\nBURGER SAUCE:\n4 tbsp mayonnaise\n2 tbsp ketchup\n1 tbsp mustard\n2 cornichon pickles, finely chopped","Instructions":"1. DOUGH: Mix warm milk, water, sugar, and yeast; let rest 5 minutes. Add egg white, salt, and flour; knead into a soft dough. Add butter and knead 5 more minutes. Cover and let rise about 1 hour.\n2. CARAMELIZED ONIONS: Saute sliced onions in olive oil over low heat. Add salt and sugar; stir occasionally for about 15 minutes until deep golden and soft.\n3. MEATBALL MIX: Combine ground meat, salt, pepper, and pekmez; mix well.\n4. ASSEMBLY: Divide risen dough into mandarin-sized balls and roll out. Place meatball mixture, caramelized onions, roasted pepper, and cheese in the center; close dough around filling.\n5. Place seam-side down on a parchment-lined tray. Brush with egg yolk and sprinkle sesame seeds.\n6. Bake in a preheated 180C oven about 20-25 minutes until golden brown.","Original URL":"https://www.instagram.com/reel/DWbnsPDjWl6/","Source Notes":"Caption in Turkish (translated)","Status":"Complete"},{"Recipe Name":"Garlic Lime Cucumber Crunch Salad","Creator Handle":"@shredhappens","Category":"Salad","Cuisine":"Mediterranean","Main Protein / Key Ingredient":"Cucumber","Ingredients":"4-5 Persian cucumbers (or 3 Japanese cucumbers), thinly sliced\n8 oz finely chopped broccoli\n1 cubed avocado\nLarge handful chopped mint\nLarge handful chopped chives (or thinly chopped green onions/scallions)\n2 tbsp roasted walnuts or pistachios\n\nCREAMY GARLIC LIME DRESSING:\n2 tbsp mayo\n2 tbsp Greek yogurt\n1 tbsp Dijon mustard\nZest of 1 lime\nJuice of 2 limes\n1-2 minced garlic cloves\nGenerous pinch of salt\n\nOPTIONAL TOPPINGS:\nFeta\nExtra herbs\nExtra nuts\nSumac","Instructions":"1. Thinly slice 4-5 Persian cucumbers (or 3 Japanese) into half moons, coins, or sticks.\n2. Add cucumbers to a large bowl, mason jar, or deli container.\n3. Add finely chopped broccoli (chop small for even bites).\n4. Add cubed avocado, chopped mint, and chives.\n5. Toss in roasted walnuts or pistachios.\n6. Make dressing: mix mayo, Greek yogurt, Dijon, lime zest, lime juice, garlic, and salt. Pour over veggies.\n7. Shake or gently toss until coated.\n8. Top with feta, more herbs, extra nuts, or sumac if desired. Serve as is or with grilled chicken, shrimp, or roasted chickpeas.","Original URL":"https://www.instagram.com/reel/DWHVtIVlEDt/","Source Notes":"Full recipe in caption","Status":"Complete"},{"Recipe Name":"Hearty Chicken and Vegetable Stew","Creator Handle":"","Category":"Dinner","Cuisine":"American","Main Protein / Key Ingredient":"Chicken","Ingredients":"Serves 4 (Prep 15 min, Cook 35-40 min):\n2 chicken breasts or thighs, cut into bite-sized pieces\n2 tbsp olive oil\n1 small onion, diced\n2 cloves garlic, minced\n2 carrots, sliced\n2 potatoes, diced\n1 zucchini, chopped\n1 cup green beans (or peas)\n1 can (14 oz) diced tomatoes\n3 cups chicken broth\n1 tsp dried thyme\n1 tsp dried oregano\n1/2 tsp paprika\n1/2 tsp salt\n1/2 tsp black pepper\n2 tbsp fresh parsley, chopped","Instructions":"1. Heat olive oil in a large pot over medium heat. Add diced onion; cook 2-3 minutes until softened. Add garlic; saute 30 seconds.\n2. Add chicken pieces; cook 4-5 minutes until lightly browned on all sides.\n3. Stir in carrots, potatoes, zucchini, and green beans. Cook 3-4 minutes to slightly soften.\n4. Pour in diced tomatoes and chicken broth. Add thyme, oregano, paprika, salt, and pepper. Stir well.\n5. Bring to a boil, then reduce heat to low. Cover and simmer 25-30 minutes until vegetables are tender and chicken is fully cooked.\n6. Taste and adjust seasoning. Garnish with fresh parsley; serve warm.\n\nTIPS: Use thighs for richer flavor. Add spinach or kale at the end for extra nutrition. For thicker stew, mash a few potatoes into the broth. Tastes even better the next day.","Original URL":"https://www.instagram.com/reel/DWCESgQkxT8/","Source Notes":"Full recipe in caption","Status":"Complete"},{"Recipe Name":"Sheet Pan Chipotle Lime Chicken with Elote Topping","Creator Handle":"@stokedathome","Category":"Dinner","Cuisine":"Mexican-American","Main Protein / Key Ingredient":"Chicken","Ingredients":"Recipe gated behind external link.","Instructions":"Full recipe at: https://stokedathome.com/sheet-pan-chipotle-lime-chicken/","Original URL":"https://www.instagram.com/reel/DWCO4QAiG-I/","Source Notes":"Recipe at external blog link","Status":"Link only"},{"Recipe Name":"Bang Bang Chicken Crispy Rice Salad","Creator Handle":"","Category":"Lunch","Cuisine":"Asian-inspired","Main Protein / Key Ingredient":"Chicken","Ingredients":"1 cup uncooked rice\n2 tbsp olive oil\n2 tbsp soy sauce\n1 tbsp chili oil\n5 chicken tenders\n3 baby cucumbers\n1 medium carrot, julienned\n1/2 red onion (pickled or regular)\n1 avocado\n1/4 cup cilantro\n1/4 cup mayo\n1/4 cup Greek yogurt\n1/4 cup sweet chili sauce\n1 tbsp sriracha (skip if spice-sensitive)\nJuice of 1 lime\nSesame seeds (for topping)","Instructions":"1. Cook rice. Once cooled, spread on a parchment-lined baking sheet. Add oil, soy sauce, and chili crisp. Mix well and bake at 425F for 30-45 minutes, flipping halfway, until crispy to your liking.\n2. Meanwhile, cook chicken tenders on another baking sheet per package instructions. Toss in sweet chili sauce if desired and cut into small pieces.\n3. Slice cucumbers, julienne carrot, slice onion into half moons, cube avocado, and mince cilantro. Add to a large salad bowl.\n4. Make dressing: mix mayo, Greek yogurt, sweet chili sauce, sriracha, and lime juice.\n5. Add sliced chicken to bowl with crispy rice. Pour in dressing, toss, and top with sesame seeds.","Original URL":"https://www.instagram.com/reel/DV5-m4Tjomc/","Source Notes":"Full recipe in caption (inspired by @kennascooks)","Status":"Complete"},{"Recipe Name":"Creamy One-Pot Beef and Shells","Creator Handle":"","Category":"Dinner","Cuisine":"American","Main Protein / Key Ingredient":"Ground Beef","Ingredients":"Makes 6 servings (~1 1/4 cups each):\n1 tsp olive oil\n1 medium yellow onion, finely diced\n2 cloves garlic, minced\n1.5 lbs 96% lean ground beef\n1 tsp kosher salt\n1/2 tsp black pepper\n8 oz uncooked medium pasta shells\n2.5 cups beef broth\n1 cup fat-free evaporated milk\n2 tbsp light cream cheese\n3 tbsp tomato paste\n2 tsp Italian seasoning\n1 cup shredded reduced-fat sharp cheddar, divided\n1/4 tsp crushed red pepper flakes (optional)\n2 tbsp grated parmesan (optional)\n2 tbsp chopped fresh parsley (optional)","Instructions":"1. Heat a 6-quart Dutch oven over medium heat; add olive oil. Add onion; cook 4 minutes until softened.\n2. Stir in garlic; cook 30 seconds.\n3. Add ground beef, salt, and pepper. Cook 6 minutes until browned. Drain excess fat.\n4. Spread pasta shells evenly over beef without stirring.\n5. Whisk broth, evaporated milk, cream cheese, tomato paste, and Italian seasoning until smooth. Stir in 1/2 cup cheddar until partially melted.\n6. Pour mixture evenly over pasta. Press shells gently into liquid.\n7. Bring to a gentle simmer, cover, and cook 15-17 minutes until pasta is tender and sauce thickened. Stir twice during cooking.\n8. If sauce too thick, add broth 1 tbsp at a time. If too thin, simmer uncovered 2 minutes.\n9. Remove from heat; stir in remaining 1/2 cup cheddar until melted.\n10. Rest 4 minutes before serving.\n\nTIPS: For extra veggies, stir in 1-2 cups frozen peas or mixed vegetables during the last 5 minutes, or saute diced bell peppers with the onion.","Original URL":"https://www.instagram.com/reel/DVqUlwMjcdG/","Source Notes":"Full recipe in caption","Status":"Complete"},{"Recipe Name":"Champagne Margarita","Creator Handle":"","Category":"Drink","Cuisine":"Mexican-American","Main Protein / Key Ingredient":"Tequila","Ingredients":"Recipe gated.","Instructions":"Comment 'LINK' to receive full recipe via DM.","Original URL":"https://www.instagram.com/reel/DTfvJulkce4/","Source Notes":"Recipe gated - comment to receive","Status":"Link only"},{"Recipe Name":"20-Minute Sticky Honey Garlic Chicken Noodles","Creator Handle":"","Category":"Dinner","Cuisine":"Asian-inspired","Main Protein / Key Ingredient":"Ground Chicken","Ingredients":"Recipe gated. Macros per serving: 34g protein, 7g fat. Components mentioned:\nGround chicken\nChili garlic and honey sauce\nSlaw mix\nSquiggly noodles","Instructions":"Comment 'sticky' to receive full recipe via DM.","Original URL":"https://www.instagram.com/reel/DVhmt-qicTF/","Source Notes":"Recipe gated - comment to receive","Status":"Link only"},{"Recipe Name":"One-Pan Lemon Parmesan Crispy Chicken with Potatoes & Broccoli","Creator Handle":"","Category":"Dinner","Cuisine":"American","Main Protein / Key Ingredient":"Chicken","Ingredients":"CHICKEN:\n6 boneless skinless chicken thighs\n2 eggs\n1/4 cup milk\n1 cup panko breadcrumbs\n1 cup grated parmesan cheese\n1 tbsp Italian seasoning\n1 tsp garlic powder\nZest of 1 lemon\nSalt and pepper to taste\n\nPOTATOES:\n1 lb baby potatoes, halved\n6 garlic cloves\n2 tbsp olive oil\n1 tsp Italian seasoning\n1 tsp garlic powder\nSalt and pepper to taste\n\nBROCCOLI:\n1 head broccoli, cut into florets\n2 tbsp olive oil\nSalt and pepper to taste\n\nOTHER:\nJuice of 1 lemon","Instructions":"1. Preheat oven to 425F.\n2. Wash and halve baby potatoes. Peel garlic cloves.\n3. In a large bowl, toss potatoes and garlic with olive oil, garlic powder, Italian seasoning, salt, and pepper.\n4. Spread mixture evenly on a lined or greased baking sheet without overcrowding.\n5. Bake 10 minutes.\n6. Meanwhile, prepare chicken: whisk eggs and milk in a shallow bowl. In another bowl, mix breadcrumbs, parmesan, lemon zest, and spices.\n7. Dip chicken thighs in egg mixture, then breadcrumb mixture.\n8. Remove sheet pan from oven; add chicken thighs. Drizzle lemon juice on top. Bake 15 minutes.\n9. Toss broccoli with olive oil, salt, and pepper.\n10. Remove sheet pan; add broccoli. Flip chicken and potatoes.\n11. Return to oven; bake 15 more minutes until chicken reaches 165F internal and potatoes are fork-tender.\n12. Serve.","Original URL":"https://www.instagram.com/reel/DVRKFCIjvyK/","Source Notes":"Full recipe in caption","Status":"Complete"},{"Recipe Name":"Lighter Greek Lemon Chicken & Potatoes","Creator Handle":"","Category":"Dinner","Cuisine":"Greek","Main Protein / Key Ingredient":"Chicken","Ingredients":"Lighter version uses chicken breast, nonfat yogurt, and ~70% less oil than traditional Greek lemon potatoes.\n\nFull ingredient measurements not in caption.","Instructions":"Lighter take on classic Greek lemon potatoes with chicken breast and nonfat yogurt. Specific measurements in video.","Original URL":"https://www.instagram.com/reel/DVjgTECkb4-/","Source Notes":"Caption describes dish concept; measurements in video","Status":"Needs review"},{"Recipe Name":"Mexican Beef Bowls","Creator Handle":"","Category":"Dinner","Cuisine":"Mexican","Main Protein / Key Ingredient":"Beef","Ingredients":"Recipe gated. Comment 'EAT' to receive full recipe.","Instructions":"Updated/improved version of viral beef bowls. Comment 'EAT' for recipe.","Original URL":"https://www.instagram.com/reel/DVgg967jbcK/","Source Notes":"Recipe gated - comment to receive","Status":"Link only"},{"Recipe Name":"S'mores Baked Oats","Creator Handle":"@kizilmutfak","Category":"Breakfast","Cuisine":"American","Main Protein / Key Ingredient":"Oats","Ingredients":"Recipe gated in comments. Macros: 392 kcal, 33.7g protein, 40.5g carbs, 8.1g fat.\n\nKey components:\nFluffy cinnamon-biscuit oat base\nMolten chocolate lava core\nToasted marshmallows\nBiscoff cookies","Instructions":"5-minute prep. Recipe in comments on the post.","Original URL":"https://www.instagram.com/reel/DVisGK0Dd0r/","Source Notes":"Recipe gated - in post comments","Status":"Link only"},{"Recipe Name":"OG Viral Kale Pasta Caesar Salad","Creator Handle":"@choosingchia","Category":"Salad","Cuisine":"American","Main Protein / Key Ingredient":"Kale/Pasta","Ingredients":"Recipe gated. Full recipe at: https://choosingchia.com/kale-caesar-pasta-salad/","Instructions":"Day 4/100 healthy easy recipes series. Full recipe at the choosingchia.com link.","Original URL":"https://www.instagram.com/reel/DUjRNaIEQkd/","Source Notes":"Recipe at external blog link","Status":"Link only"},{"Recipe Name":"Broccoli Cheddar Soup","Creator Handle":"","Category":"Dinner","Cuisine":"American","Main Protein / Key Ingredient":"Broccoli","Ingredients":"1 tbsp butter\n1 large onion\n1 tbsp minced garlic\n1/2 cup shredded carrots\n2 tbsp flour\n2 cups chicken broth\nSalt and pepper to taste\n1/2 tbsp smoked paprika\n1 cup chopped raw broccoli\n1 cup milk\n1/2 cup shredded white cheddar","Instructions":"1. In a Dutch oven on medium heat, melt butter. Add onions; saute 2-3 minutes.\n2. Add garlic; saute 1 minute. Add carrots and flour.\n3. Stir until combined; add broth and seasonings. Saute 2 more minutes.\n4. Add broccoli and milk; stir. Add cheese. Cook on low 5-7 minutes or until broccoli is tender.\n5. Mix until well combined; serve.","Original URL":"https://www.instagram.com/reel/DVv_KfMJREX/","Source Notes":"Full recipe in caption","Status":"Complete"},{"Recipe Name":"30-Minute Blackened Chicken","Creator Handle":"@bonappeteach","Category":"Dinner","Cuisine":"Cajun","Main Protein / Key Ingredient":"Chicken","Ingredients":"Recipe gated. Full recipe at: https://www.bonappeteach.com/blackened-chicken-recipe/","Instructions":"Comment 'CHICKEN RECIPE' to receive details, or visit the bonappeteach.com link.","Original URL":"https://www.instagram.com/reel/DVYqJTIjQ5f/","Source Notes":"Recipe at external blog link","Status":"Link only"},{"Recipe Name":"Slow Cooker Pulled Beef with Cheesy Mash","Creator Handle":"","Category":"Dinner","Cuisine":"British","Main Protein / Key Ingredient":"Beef","Ingredients":"Serves 6:\n1.2kg beef joint\n2 onions, sliced\n2 carrots (optional if having in baguettes)\n1 tsp thyme\n1 tsp rosemary\n1 Knorr rich beef stock pot\n1 tsp Very Lazy garlic\n2 tbsp Henderson's relish (optional)\n4 tbsp gravy powder (Bisto Best Beef)\n200ml water\nPinch of salt and pepper","Instructions":"1. Add all ingredients except gravy powder to slow cooker; stir well.\n2. Cook on low for 7 hours.\n3. Add gravy granules; cook another hour on low.\n4. Shred beef (it should fall apart easily). Return shredded beef to gravy and stir well.\n5. Cook a final 1 hour with a tea towel between the pot and lid to soak up excess water.\n6. Serve with mash and gravy (or in baguettes).","Original URL":"https://www.instagram.com/reel/DPa2OCMDJcF/","Source Notes":"Full recipe in caption","Status":"Complete"},{"Recipe Name":"Teriyaki Chicken Crispy Rice Salad with Creamy Sesame Ginger Dressing","Creator Handle":"@kalejunkie","Category":"Lunch","Cuisine":"Asian-inspired","Main Protein / Key Ingredient":"Chicken","Ingredients":"Makes 4 meal salads or 6-8 smaller salads:\n\nCRISPY RICE:\n2 cups cooked rice, cooled (jasmine)\n1 tbsp sesame oil\n2 tbsp teriyaki sauce/marinade (San-J GF)\n\nCHICKEN:\n1 rotisserie chicken\n1/4 cup teriyaki sauce/marinade\n\nSALAD:\n5 Persian cucumbers, thinly sliced (or 1 large English cucumber)\n1/2 cup red cabbage, finely sliced\n1/2 cup cilantro, chopped\n1 bunch green onions, finely chopped\n1 red bell pepper, diced small\n1/2 cup salted peanuts, chopped\n\nCREAMY SESAME GINGER DRESSING:\n1/4 cup olive oil\n3 tbsp toasted sesame oil\n3 tbsp soy sauce (or coconut aminos)\n3 tbsp rice vinegar\n2 tbsp maple syrup\n2 tbsp cashew butter\n2 cloves garlic, mashed\n1 tbsp fresh ginger, minced","Instructions":"1. CRISPY RICE: Preheat oven to 400F. Line a baking sheet with parchment. Add cooked, cooled rice. Toss with sesame oil and teriyaki sauce; spread evenly. Bake 30-35 minutes, tossing halfway, watching so it doesn't burn.\n2. CHICKEN: Remove bones from rotisserie chicken; shred into small pieces. Toss with teriyaki sauce; set aside.\n3. DRESSING: Add all dressing ingredients to a blender; blend about 1 minute until smooth.\n4. SALAD: Chop and slice all salad ingredients; add to a large bowl. Add shredded chicken and crispy rice on top.\n5. Pour dressing over salad. Toss and enjoy.\n\nSTORAGE: Refrigerate up to 5 days.","Original URL":"https://www.instagram.com/reel/DBJXzlpPRT0/","Source Notes":"Full recipe in caption","Status":"Complete"},{"Recipe Name":"Cowboy Butter Crispy Chicken with Cucumber Salad","Creator Handle":"","Category":"Dinner","Cuisine":"American/Indian fusion","Main Protein / Key Ingredient":"Chicken","Ingredients":"COWBOY BUTTER:\n1 tbsp each: fresh garlic, parsley, chives, thyme\nHalf a lemon, squeezed\n1 tsp Dijon mustard\n1 tsp paprika\n1 tsp Worcestershire sauce\n1 tsp chili flakes\nSalt and pepper to taste\n6 tbsp light mayonnaise\n\nAIR FRYER CHICKEN:\nChicken thighs\nCowboy butter (above) for marinade\n\nCUCUMBER SALAD:\n1 whole cucumber\n1/4 of a cabbage\n1 jalapeno\n1 tbsp each (or to taste): dill, pink Himalayan salt, parsley, chili flakes, red wine vinegar, soy sauce, light mayo","Instructions":"1. COWBOY BUTTER: In a bowl, combine garlic, parsley, chives, thyme, lemon juice, Dijon, paprika, Worcestershire, chili flakes, salt, pepper, and light mayo. Mix well; set some aside for sandwich spread.\n2. CHICKEN: Marinate chicken thighs in cowboy butter 1 hour to overnight. Air fry at 385F for 16 minutes, flipping halfway. Cook to 165F internal.\n3. CUCUMBER SALAD: In a container, combine cucumber, cabbage, jalapeno, dill, salt, parsley, chili flakes, red wine vinegar, soy sauce, and mayo. Shake well and enjoy.","Original URL":"https://www.instagram.com/reel/DDHiKPvJQQO/","Source Notes":"Full recipe in caption","Status":"Complete"},{"Recipe Name":"Sun-Dried Tomato Spaghetti with Ricotta","Creator Handle":"","Category":"Dinner","Cuisine":"Italian","Main Protein / Key Ingredient":"Pasta","Ingredients":"Spaghetti\nCherry tomatoes\nOlive oil\nRicotta\nBasil\nParmesan cheese\nSalt and pepper","Instructions":"Sun-dry the cherry tomatoes (takes patience but easy). Cook spaghetti. Combine with olive oil, ricotta, basil, parmesan, salt, and pepper. Full measurements in creator's Ultimate Pasta Cookbook (link in bio).","Original URL":"https://www.instagram.com/reel/DBRqvSKoX95/","Source Notes":"Caption lists ingredients only; measurements in cookbook","Status":"Needs review"},{"Recipe Name":"Lasagna Soup","Creator Handle":"","Category":"Dinner","Cuisine":"Italian-American","Main Protein / Key Ingredient":"Italian Sausage/Beef","Ingredients":"1 yellow onion, diced\n6-8 cloves garlic, minced (to taste)\n1/2 lb Italian sausage\n1/2 lb lean ground beef (can use 1 lb of preferred protein)\n2-3 tbsp tomato paste\nSalt and pepper to taste\n1-2 tsp Tony Chachere's (optional)\n1 tsp dried basil\n1 tsp dried parsley\n1 tsp dried oregano\n1 tsp Italian seasoning\n1 tsp red pepper, to taste\n24 oz Carbone marinara\n1/2 cup heavy cream\n6 cups beef broth\n1/2 lb lasagna noodles, broken\nHandful of freshly torn basil\n\nCHEESE MIXTURE:\n1 cup parmesan\n1 cup ricotta\n1 cup mozzarella\n1/4 cup fresh parsley\nSalt and pepper to taste","Instructions":"1. In a pot, heat olive oil over medium heat. Add onion, salt, pepper, dried basil, dried parsley, dried oregano, Italian seasoning, and red pepper. Saute about 5 minutes until softened.\n2. Add garlic; cook 30 seconds until fragrant.\n3. Add sausage and beef, breaking into pieces. Season with salt, pepper, and Tony's. Cook until no longer pink (drain grease if needed).\n4. Clear a center in the pot; add tomato paste. Let sit undisturbed 1-2 minutes, then incorporate. Cook 2 more minutes.\n5. Pour in beef broth and marinara; bring to a gentle boil.\n6. Add lasagna pieces, reduce heat, simmer about 10 minutes until al dente, stirring occasionally.\n7. Meanwhile, in a medium bowl, combine ricotta, parmesan, mozzarella, parsley, salt, and pepper.\n8. When noodles are done, turn off heat. Stir in heavy cream and fresh basil. Add a few dollops of ricotta mixture (save some for topping). Stir to combine; taste and adjust seasoning.\n9. Serve with a dollop of ricotta mixture and fresh basil or parsley.","Original URL":"https://www.instagram.com/reel/DCNIgRis9MC/","Source Notes":"Full recipe in caption","Status":"Complete"},{"Recipe Name":"Low-Carb High-Protein Meal Account (general)","Creator Handle":"","Category":"General","Cuisine":"Mixed","Main Protein / Key Ingredient":"Mixed","Ingredients":"Account-level post, not a specific recipe.","Instructions":"Creator promotes low-carb, high-protein meals with full recipes in their post captions. Browse the account for specific recipes.","Original URL":"https://www.instagram.com/reel/C-s5_v2Oyuc/","Source Notes":"Account intro post, not a specific recipe","Status":"Link only"},{"Recipe Name":"Pesto Chicken, Corn, and Avocado Bacon Pasta Salad","Creator Handle":"@halfbakedharvest","Category":"Lunch","Cuisine":"American","Main Protein / Key Ingredient":"Chicken","Ingredients":"1 lb boneless skinless chicken\n1/2 cup plus 2 tbsp basil pesto\n1/3 cup extra virgin olive oil\nJuice of 1 lemon\n1/4 cup tahini or avocado oil mayo\n1 tbsp Dijon mustard\n2 tsp Worcestershire sauce\n1/3 cup grated parmesan\n1 lb short-cut pasta\n1 cup cubed cheddar (or parmesan)\n2 cups croutons\n3 cups shredded romaine lettuce\n4 ears grilled or steamed corn\n6 slices cooked bacon, crumbled\n1 avocado, diced","Instructions":"Full method at: https://www.halfbakedharvest.com/pesto-chicken-corn-and-avocado-bacon-pasta-salad/\n\nGeneral assembly: Cook pesto chicken and pasta. Combine pesto, olive oil, lemon, tahini/mayo, Dijon, Worcestershire, and parmesan as dressing. Toss with pasta, chicken, cheese cubes, croutons, romaine, corn, bacon, and avocado.","Original URL":"https://www.instagram.com/reel/CQKh5zYDeOi/","Source Notes":"Full ingredients in caption; method at external link","Status":"Needs review"},{"Recipe Name":"Peanut Chicken Chopped Salad Wrap","Creator Handle":"","Category":"Lunch","Cuisine":"Asian-inspired","Main Protein / Key Ingredient":"Chicken","Ingredients":"Chicken\nChopped salad ingredients\nPeanut sauce (made with low sodium soy sauce and lite coconut milk)\nPeanuts (optional)\nWrap","Instructions":"Adult lunchbox idea. Make peanut sauce using low-sodium soy sauce and lite coconut milk. Combine with chicken and chopped salad. Wrap and serve. Specific measurements not provided.","Original URL":"https://www.instagram.com/reel/CEkCUGsH0kU/","Source Notes":"Caption describes assembly, no measurements","Status":"Needs review"}];
+
+const LS_KEY = 'recipe_catalog_v1';
+let recipes = [];
+let planned = new Set();
+let editingIdx = null;
+let currentViewIdx = null;
+let pendingIGCollections = null;
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(LS_KEY);
+    if (saved) {
+      const p = JSON.parse(saved);
+      recipes = p.recipes || SEED.slice();
+      planned = new Set(p.planned || []);
+    } else {
+      recipes = SEED.slice();
+    }
+  } catch(e) { recipes = SEED.slice(); }
+}
+
+function saveState() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ recipes, planned: [...planned] })); } catch(e) {}
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function statusBadge(status) {
+  if (status === 'Complete')      return '<span class="badge badge-complete">Complete</span>';
+  if (status === 'Needs review')  return '<span class="badge badge-review">Needs review</span>';
+  return '<span class="badge badge-link">Link only</span>';
+}
+
+function updateNavCount() {
+  document.getElementById('nav-count').textContent = recipes.length + ' recipes';
+}
+
+function updatePlannerBadge() {
+  document.getElementById('planner-badge').textContent = planned.size ? '(' + planned.size + ')' : '';
+}
+
+// ── Filters ────────────────────────────────────────────────
+function rebuildFilters() {
+  var cats     = [...new Set(recipes.map(function(r){ return r.Category; }).filter(Boolean))].sort();
+  var cuisines = [...new Set(recipes.map(function(r){ return r.Cuisine; }).filter(Boolean))].sort();
+  var proteins = [...new Set(recipes.map(function(r){ return r['Main Protein / Key Ingredient']; }).filter(Boolean))].sort();
+  repopulate('filter-category', cats);
+  repopulate('filter-cuisine', cuisines);
+  repopulate('filter-protein', proteins);
+}
+
+function repopulate(id, values) {
+  var sel = document.getElementById(id);
+  var cur = sel.value;
+  while (sel.options.length > 1) sel.remove(1);
+  values.forEach(function(v) {
+    var o = document.createElement('option');
+    o.value = o.textContent = v;
+    sel.appendChild(o);
+  });
+  sel.value = values.indexOf(cur) >= 0 ? cur : '';
+}
+
+function applyFilters() {
+  var search   = document.getElementById('search').value.toLowerCase();
+  var status   = document.getElementById('filter-status').value;
+  var category = document.getElementById('filter-category').value;
+  var cuisine  = document.getElementById('filter-cuisine').value;
+  var protein  = document.getElementById('filter-protein').value;
+
+  var filtered = [];
+  recipes.forEach(function(r, i) {
+    if (status   && r.Status !== status) return;
+    if (category && r.Category !== category) return;
+    if (cuisine  && r.Cuisine !== cuisine) return;
+    if (protein  && r['Main Protein / Key Ingredient'] !== protein) return;
+    if (search) {
+      var hay = [r['Recipe Name'], r.Cuisine, r.Category, r['Creator Handle'], r.Ingredients, r.Instructions].join(' ').toLowerCase();
+      if (hay.indexOf(search) === -1) return;
+    }
+    filtered.push({ r: r, i: i });
+  });
+
+  renderGrid(filtered);
+  document.getElementById('results-count').textContent = filtered.length + ' of ' + recipes.length;
+  document.getElementById('no-results').style.display = filtered.length === 0 ? 'block' : 'none';
+}
+
+// ── Grid ───────────────────────────────────────────────────
+function renderGrid(items) {
+  var html = '';
+  items.forEach(function(obj) {
+    var r = obj.r, i = obj.i;
+    var isPlanned = planned.has(i);
+    var canAdd = r.Status !== 'Link only';
+    var actionBtn = canAdd
+      ? '<button class="add-btn' + (isPlanned ? ' added' : '') + '" onclick="event.stopPropagation();togglePlan(' + i + ')">' + (isPlanned ? 'Planned' : '+ Plan') + '</button>'
+      : '<a href="' + esc(r['Original URL']) + '" target="_blank" class="view-post-link" onclick="event.stopPropagation()">View post &rarr;</a>';
+    var metaParts = [];
+    if (r.Category) metaParts.push('<span class="cat">' + esc(r.Category) + '</span>');
+    if (r.Cuisine)  metaParts.push('<span class="cui">' + esc(r.Cuisine) + '</span>');
+    if (r['Creator Handle']) metaParts.push('<span class="handle">' + esc(r['Creator Handle']) + '</span>');
+    var metaHtml = metaParts.join('<span class="dot">\u00b7</span>') || '<span class="nometa">No metadata yet</span>';
+    html += '<div class="recipe-card' + (isPlanned ? ' selected' : '') + '" onclick="openView(' + i + ')">'
+      + '<div class="card-top">'
+        + '<div class="card-title">' + esc(r['Recipe Name']) + '</div>'
+        + statusBadge(r.Status)
+      + '</div>'
+      + '<div class="card-meta">' + metaHtml + '</div>'
+      + '<div class="card-footer">'
+        + '<div class="card-actions">'
+          + '<button class="edit-card-btn" onclick="event.stopPropagation();openEdit(' + i + ')">Edit</button>'
+          + actionBtn
+        + '</div>'
+      + '</div>'
+    + '</div>';
+  });
+  document.getElementById('recipe-grid').innerHTML = html;
+}
+
+// ── View modal ─────────────────────────────────────────────
+function openView(idx) {
+  var r = recipes[idx];
+  currentViewIdx = idx;
+  var isPlanned = planned.has(idx);
+  var canAdd = r.Status !== 'Link only';
+
+  var ingHtml = buildIngList(r.Ingredients);
+  var instHtml = buildInstList(r.Instructions);
+  var hasRecipe = !!(ingHtml || instHtml);
+
+  // Header
+  var chips = '';
+  if (r.Category) chips += '<span class="meta-chip">' + esc(r.Category) + '</span>';
+  if (r.Cuisine)  chips += '<span class="meta-chip">' + esc(r.Cuisine) + '</span>';
+  if (r['Main Protein / Key Ingredient']) chips += '<span class="meta-chip">' + esc(r['Main Protein / Key Ingredient']) + '</span>';
+  chips += statusBadge(r.Status);
+  if (r['Creator Handle']) chips += '<span class="meta-chip handle">' + esc(r['Creator Handle']) + '</span>';
+
+  var html = '<div class="recipe-view">'
+    + '<div class="recipe-head">'
+      + '<div class="recipe-eyebrow">From the catalog</div>'
+      + '<div class="modal-title">' + esc(r['Recipe Name']) + '</div>'
+      + '<div class="modal-meta">' + chips + '</div>'
+    + '</div>';
+
+  // Body: split layout if we have ingredients + instructions, otherwise single column
+  if (ingHtml && instHtml) {
+    html += '<div class="recipe-body split">'
+      + '<aside class="ingredients-panel">'
+        + '<h3>Ingredients</h3>'
+        + '<ul>' + ingHtml + '</ul>'
+      + '</aside>'
+      + '<div>'
+        + '<div class="modal-section">'
+          + '<h3>Method</h3>'
+          + '<ol class="instructions-list">' + instHtml + '</ol>'
+        + '</div>'
+        + buildSourceHtml(r)
+      + '</div>'
+    + '</div>';
+  } else {
+    html += '<div class="recipe-body">';
+    if (ingHtml) {
+      html += '<aside class="ingredients-panel" style="position:static;margin-bottom:24px;"><h3>Ingredients</h3><ul>' + ingHtml + '</ul></aside>';
+    }
+    if (instHtml) {
+      html += '<div class="modal-section"><h3>Method</h3><ol class="instructions-list">' + instHtml + '</ol></div>';
+    }
+    if (!hasRecipe) {
+      if (r.Instructions && r.Instructions.length > 0) {
+        html += '<div class="modal-section"><h3>Notes from the post</h3><p class="recipe-narrative">' + esc(r.Instructions) + '</p></div>';
+      } else {
+        html += '<div class="recipe-empty-state">Full recipe isn\u2019t captured here yet. Open the original post for the method and ingredients.</div>';
+      }
+    }
+    html += buildSourceHtml(r);
+    html += '</div>';
+  }
+
+  // Actions footer
+  html += '<div class="modal-actions">'
+    + '<button class="modal-edit-btn" onclick="closeView();openEdit(' + idx + ')">Edit recipe</button>';
+  if (canAdd) html += '<button class="modal-add-btn' + (isPlanned ? ' added' : '') + '" onclick="togglePlanFromView(' + idx + ')">' + (isPlanned ? '\u2713 In My Week \u2014 remove' : 'Add to My Week') + '</button>';
+  else if (r['Original URL']) html += '<a href="' + esc(r['Original URL']) + '" target="_blank" class="modal-add-btn" style="text-align:center;text-decoration:none;">Open original post &rarr;</a>';
+  html += '</div></div>';
+
+  document.getElementById('view-content').innerHTML = html;
+  document.getElementById('view-modal').classList.add('open');
+}
+
+function buildSourceHtml(r) {
+  var hasNotes = r['Source Notes'] && r['Source Notes'].length > 0;
+  var hasUrl   = r['Original URL'] && r['Original URL'].length > 0;
+  if (!hasNotes && !hasUrl) return '';
+  var s = '<div class="modal-section"><h3>Source</h3>';
+  if (hasNotes) s += '<div class="modal-notes">' + esc(r['Source Notes']) + '</div>';
+  if (hasUrl)   s += '<a class="modal-link" href="' + esc(r['Original URL']) + '" target="_blank">View original post &rarr;</a>';
+  s += '</div>';
+  return s;
+}
+
+function closeView() { document.getElementById('view-modal').classList.remove('open'); currentViewIdx = null; }
+function closeViewIfOverlay(e) { if (e.target === document.getElementById('view-modal')) closeView(); }
+
+function togglePlanFromView(idx) {
+  togglePlan(idx);
+  if (currentViewIdx === idx) openView(idx);
+}
+
+// ── Edit / Add ─────────────────────────────────────────────
+function openAddForm() {
+  editingIdx = null;
+  document.getElementById('form-title').textContent = 'Add a recipe';
+  document.getElementById('form-subtitle').textContent = 'Capture as much as you want \u2014 only the name is required.';
+  var fields = ['f-name','f-handle','f-category','f-cuisine','f-protein','f-url','f-ingredients','f-instructions','f-notes'];
+  fields.forEach(function(id){ document.getElementById(id).value = ''; });
+  document.getElementById('f-status').value = 'Complete';
+  var del = document.getElementById('form-delete');
+  if (del) del.remove();
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function openEdit(idx) {
+  editingIdx = idx;
+  var r = recipes[idx];
+  document.getElementById('form-title').textContent = 'Edit recipe';
+  document.getElementById('form-subtitle').textContent = 'Refining \u201c' + (r['Recipe Name'] || 'Untitled') + '\u201d.';
+  document.getElementById('f-name').value         = r['Recipe Name'] || '';
+  document.getElementById('f-handle').value       = r['Creator Handle'] || '';
+  document.getElementById('f-status').value       = r['Status'] || 'Complete';
+  document.getElementById('f-category').value     = r['Category'] || '';
+  document.getElementById('f-cuisine').value      = r['Cuisine'] || '';
+  document.getElementById('f-protein').value      = r['Main Protein / Key Ingredient'] || '';
+  document.getElementById('f-url').value          = r['Original URL'] || '';
+  document.getElementById('f-ingredients').value  = r['Ingredients'] || '';
+  document.getElementById('f-instructions').value = r['Instructions'] || '';
+  document.getElementById('f-notes').value        = r['Source Notes'] || '';
+  if (!document.getElementById('form-delete')) {
+    var del = document.createElement('button');
+    del.id = 'form-delete';
+    del.className = 'form-delete-btn';
+    del.textContent = 'Delete';
+    del.onclick = deleteRecipe;
+    document.getElementById('form-actions').insertBefore(del, document.getElementById('form-actions').firstChild);
+  }
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function closeEdit() { document.getElementById('edit-modal').classList.remove('open'); editingIdx = null; }
+function closeEditIfOverlay(e) { if (e.target === document.getElementById('edit-modal')) closeEdit(); }
+
+function saveRecipe() {
+  var name = document.getElementById('f-name').value.trim();
+  if (!name) { alert('Recipe name is required.'); return; }
+  var recipe = {
+    'Recipe Name': name,
+    'Creator Handle': document.getElementById('f-handle').value.trim(),
+    'Status': document.getElementById('f-status').value,
+    'Category': document.getElementById('f-category').value.trim(),
+    'Cuisine': document.getElementById('f-cuisine').value.trim(),
+    'Main Protein / Key Ingredient': document.getElementById('f-protein').value.trim(),
+    'Original URL': document.getElementById('f-url').value.trim(),
+    'Ingredients': document.getElementById('f-ingredients').value.trim(),
+    'Instructions': document.getElementById('f-instructions').value.trim(),
+    'Source Notes': document.getElementById('f-notes').value.trim()
+  };
+  if (editingIdx !== null) {
+    recipes[editingIdx] = recipe;
+  } else {
+    recipes.push(recipe);
+  }
+  saveState(); rebuildFilters(); applyFilters(); updateNavCount(); closeEdit();
+}
+
+function deleteRecipe() {
+  if (editingIdx === null) return;
+  if (!confirm('Delete "' + recipes[editingIdx]['Recipe Name'] + '"?')) return;
+  var newPlanned = new Set();
+  planned.forEach(function(i) {
+    if (i < editingIdx) newPlanned.add(i);
+    else if (i > editingIdx) newPlanned.add(i - 1);
+  });
+  planned = newPlanned;
+  recipes.splice(editingIdx, 1);
+  saveState(); rebuildFilters(); applyFilters(); updateNavCount(); updatePlannerBadge(); closeEdit();
+}
+
+// ── Planner ────────────────────────────────────────────────
+function togglePlan(idx) {
+  if (planned.has(idx)) planned.delete(idx); else planned.add(idx);
+  updatePlannerBadge(); saveState(); applyFilters();
+  if (document.getElementById('panel-planner').classList.contains('active')) renderPlanner();
+  if (document.getElementById('panel-grocery').classList.contains('active')) renderGrocery();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.remove('active'); });
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('panel-' + tab).classList.add('active');
+  if (tab === 'planner') renderPlanner();
+  if (tab === 'grocery') renderGrocery();
+}
+
+function clearPlanner() { planned.clear(); updatePlannerBadge(); saveState(); renderPlanner(); applyFilters(); }
+
+function renderPlanner() {
+  var el = document.getElementById('planner-content');
+  if (planned.size === 0) {
+    el.innerHTML = '<div class="empty-state"><span class="glyph">—</span><p>Nothing planned yet</p><small>Hop over to <strong>Browse</strong> and tap <strong>+ Plan</strong> on any recipe to start building this week\u2019s menu.</small></div>';
+    return;
+  }
+  var html = '<div class="planner-list">';
+  var n = 0;
+  planned.forEach(function(i) {
+    if (i >= recipes.length) return;
+    n++;
+    var r = recipes[i];
+    var meta = [r.Category, r.Cuisine].filter(Boolean).join(' \u00b7 ');
+    html += '<div class="planner-item">'
+      + '<div class="planner-item-num">' + n + '</div>'
+      + '<div class="planner-item-info">'
+        + '<div class="name">' + esc(r['Recipe Name']) + '</div>'
+        + (meta ? '<div class="meta">' + esc(meta) + '</div>' : '')
+      + '</div>'
+      + statusBadge(r.Status)
+      + '<button class="remove-btn" onclick="togglePlan(' + i + ')" title="Remove from My Week">&#x2715;</button>'
+    + '</div>';
+  });
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+// ── Grocery ────────────────────────────────────────────────
+function getIngredientLines(text) {
+  if (!text) return [];
+  if (/^(Recipe gated|No specific|Account-level)/i.test(text.trim())) return [];
+  return text.split('\n').map(function(l){ return l.trim(); }).filter(function(l){ return l.length > 2 && !/^[A-Z ]{3,}:$/.test(l); });
+}
+
+function buildIngList(text) {
+  var lines = getIngredientLines(text);
+  return lines.length ? lines.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') : null;
+}
+
+function buildInstList(text) {
+  if (!text || text.length < 40) return null;
+  if (/^(Caption|Lifestyle|Comment|Restaurant|Full method at|Sponsored|Translation)/i.test(text.trim())) return null;
+  var lines = text.split('\n').map(function(l){ return l.trim(); }).filter(function(l){ return l; });
+  return lines.length ? lines.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') : null;
+}
+
+function renderGrocery() {
+  var el = document.getElementById('grocery-content');
+  if (planned.size === 0) {
+    el.innerHTML = '<div class="empty-state"><span class="glyph">—</span><p>Your list is empty</p><small>Add recipes to <strong>My Week</strong> and their ingredients will appear here, grouped and ready to shop.</small></div>';
+    return;
+  }
+  var html = '';
+  var hasLinkOnly = false;
+  var cbId = 0;
+  planned.forEach(function(i) {
+    if (i >= recipes.length) return;
+    var r = recipes[i];
+    if (r.Status === 'Link only') { hasLinkOnly = true; return; }
+    var lines = getIngredientLines(r.Ingredients);
+    if (!lines.length) return;
+    html += '<div class="grocery-section"><h3>' + esc(r['Recipe Name']) + '</h3>';
+    lines.forEach(function(item) {
+      var id = 'cb' + (cbId++);
+      html += '<div class="grocery-item"><input type="checkbox" id="' + id + '" onchange="this.nextElementSibling.classList.toggle(\'checked\',this.checked)"><label for="' + id + '">' + esc(item) + '</label></div>';
+    });
+    html += '</div>';
+  });
+  if (hasLinkOnly) html = '<div class="grocery-source-note">Some recipes in your plan are <strong>Link only</strong> \u2014 their ingredients aren\u2019t captured yet. Tap them in <strong>Browse</strong> to open the original post.</div>' + html;
+  if (!html) { el.innerHTML = '<div class="empty-state"><span class="glyph">—</span><p>No ingredient data yet</p><small>The recipes you\u2019ve planned don\u2019t have ingredient lists captured. Edit them to add ingredients, or open the original posts.</small></div>'; return; }
+  el.innerHTML = html;
+}
+
+function copyList() {
+  var lines = [];
+  planned.forEach(function(i) {
+    if (i >= recipes.length) return;
+    var r = recipes[i];
+    if (r.Status === 'Link only') return;
+    var raw = getIngredientLines(r.Ingredients);
+    if (raw.length) { lines.push('--- ' + r['Recipe Name'] + ' ---'); raw.forEach(function(l){ lines.push('[ ] ' + l); }); lines.push(''); }
+  });
+  if (!lines.length) { alert('No ingredient data to copy.'); return; }
+  navigator.clipboard.writeText(lines.join('\n')).then(function() {
+    var btn = document.querySelector('.page-head-actions .toolbar-btn');
+    if (!btn) return;
+    var orig = btn.textContent;
+    btn.textContent = 'Copied \u2713';
+    setTimeout(function(){ btn.textContent = orig; }, 2000);
+  });
+}
+
+// ── Instagram import ───────────────────────────────────────
+function handleIGImport(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      var data = JSON.parse(ev.target.result);
+      var collections = [];
+      if (data.saved_saved_collections) {
+        collections = data.saved_saved_collections.map(function(c) {
+          return { name: c.title || 'Untitled', items: (c.saved_collection_media_list || []).map(function(m){ return { href: m.href, caption: m.title || '' }; }) };
+        });
+      } else if (Array.isArray(data) && data[0] && data[0].saved_collection_media_list) {
+        collections = data.map(function(c) {
+          return { name: c.title || 'Untitled', items: (c.saved_collection_media_list || []).map(function(m){ return { href: m.href, caption: m.title || '' }; }) };
+        });
+      }
+      if (!collections.length) {
+        showStatus('ig-status', 'error', "Couldn't find collections in this file. Make sure you uploaded saved_collections.json from your Instagram data export.");
+        return;
+      }
+      pendingIGCollections = collections;
+      var listHtml = '';
+      collections.forEach(function(c, i) {
+        listHtml += '<div class="collection-item"><input type="checkbox" id="col' + i + '" value="' + i + '" checked><label for="col' + i + '">' + esc(c.name) + '</label><span class="count">' + c.items.length + ' posts</span></div>';
+      });
+      document.getElementById('collection-list').innerHTML = listHtml;
+      document.getElementById('collection-picker').style.display = 'block';
+      showStatus('ig-status', 'info', 'Found ' + collections.length + ' collection(s). Choose which ones to import.');
+    } catch(err) {
+      showStatus('ig-status', 'error', 'Could not parse file: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function confirmIGImport() {
+  if (!pendingIGCollections) return;
+  var checked = [];
+  document.querySelectorAll('#collection-list input:checked').forEach(function(cb){ checked.push(parseInt(cb.value)); });
+  if (!checked.length) { showStatus('ig-status', 'error', 'Select at least one collection.'); return; }
+  var existingUrls = new Set(recipes.map(function(r){ return r['Original URL']; }).filter(Boolean));
+  var added = 0, skipped = 0;
+  checked.forEach(function(ci) {
+    pendingIGCollections[ci].items.forEach(function(item) {
+      if (item.href && existingUrls.has(item.href)) { skipped++; return; }
+      var cap = item.caption || '';
+      recipes.push({
+        'Recipe Name': cap.length > 80 ? cap.slice(0,80).trim() + '...' : (cap || 'Untitled post'),
+        'Creator Handle': '', 'Category': '', 'Cuisine': '', 'Main Protein / Key Ingredient': '',
+        'Ingredients': '', 'Instructions': cap,
+        'Original URL': item.href || '',
+        'Source Notes': 'Imported from Instagram export - needs review',
+        'Status': 'Needs review'
+      });
+      if (item.href) existingUrls.add(item.href);
+      added++;
+    });
+  });
+  saveState(); rebuildFilters(); applyFilters(); updateNavCount();
+  document.getElementById('collection-picker').style.display = 'none';
+  pendingIGCollections = null;
+  showStatus('ig-status', 'success', 'Added ' + added + ' recipe(s). ' + skipped + ' duplicate(s) skipped.');
+}
+
+function cancelIGImport() {
+  pendingIGCollections = null;
+  document.getElementById('collection-picker').style.display = 'none';
+  document.getElementById('ig-status').style.display = 'none';
+}
+
+// ── Catalog import/export ──────────────────────────────────
+function handleCatalogImport(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      var data = JSON.parse(ev.target.result);
+      var arr = Array.isArray(data) ? data : (data.recipes || null);
+      if (!arr) { showStatus('catalog-status', 'error', 'Expected a JSON array of recipes.'); return; }
+      var existingUrls = new Set(recipes.map(function(r){ return r['Original URL']; }).filter(Boolean));
+      var added = 0, skipped = 0;
+      arr.forEach(function(r) {
+        if (!r['Recipe Name']) return;
+        if (r['Original URL'] && existingUrls.has(r['Original URL'])) { skipped++; return; }
+        recipes.push({
+          'Recipe Name': r['Recipe Name'] || '', 'Creator Handle': r['Creator Handle'] || '',
+          'Category': r['Category'] || '', 'Cuisine': r['Cuisine'] || '',
+          'Main Protein / Key Ingredient': r['Main Protein / Key Ingredient'] || '',
+          'Ingredients': r['Ingredients'] || '', 'Instructions': r['Instructions'] || '',
+          'Original URL': r['Original URL'] || '', 'Source Notes': r['Source Notes'] || '',
+          'Status': r['Status'] || 'Needs review'
+        });
+        if (r['Original URL']) existingUrls.add(r['Original URL']);
+        added++;
+      });
+      saveState(); rebuildFilters(); applyFilters(); updateNavCount();
+      showStatus('catalog-status', 'success', 'Added ' + added + ' recipe(s). ' + skipped + ' duplicate(s) skipped.');
+    } catch(err) { showStatus('catalog-status', 'error', 'Could not parse file: ' + err.message); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function exportCatalog() {
+  var blob = new Blob([JSON.stringify(recipes, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'recipe-catalog.json';
+  a.click();
+}
+
+function showStatus(id, type, msg) {
+  var el = document.getElementById(id);
+  el.className = 'import-status ' + type;
+  el.textContent = msg;
+}
+
+// ── Init ───────────────────────────────────────────────────
+loadState();
+rebuildFilters();
+applyFilters();
+updateNavCount();
+updatePlannerBadge();
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') { closeView(); closeEdit(); } });
+</script>
+</body>
+</html>
