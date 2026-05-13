@@ -2,7 +2,7 @@
 
 A single-file HTML tool for turning your Instagram saved recipe posts into a browsable, plannable, shoppable catalog.
 
-Built as part of a practical AI workflow: export your Instagram data, upload it to Claude, get a structured spreadsheet, load it into this tool. The full write-up is [on LinkedIn](#).
+Built as part of a practical AI workflow: export your Instagram data, upload it to Claude, get a structured spreadsheet, load it into this tool. The full write-up is [on LinkedIn](https://www.linkedin.com/posts/kristin-moore-mba-pmp_ai-productthinking-automation-share-7460299094528376832-it29?utm_source=share&utm_medium=member_desktop&rcm=ACoAAAangN4BmTmkXRcRLYAFDnSbORFk53vR07U).
 
 ---
 
@@ -63,4 +63,4 @@ This started as a personal productivity problem: two years of saved Instagram re
 
 The workflow that produced the seed data: Instagram data export → Claude parses 51 post captions → structured spreadsheet with status flags → this tool. The interesting part wasn't the recipes. It was watching a fuzzy personal task surface the same patterns that come up in product and design work: scoping before doing, honest status flags over clean-looking output, and the fact that AI handles execution while humans handle judgment.
 
-More on that in the [LinkedIn article](#).
+More on that in the [LinkedIn article](https://www.linkedin.com/posts/kristin-moore-mba-pmp_ai-productthinking-automation-share-7460299094528376832-it29?utm_source=share&utm_medium=member_desktop&rcm=ACoAAAangN4BmTmkXRcRLYAFDnSbORFk53vR07U).
